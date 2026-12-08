@@ -10,14 +10,14 @@ public class vistaRegistroEstudiantes extends javax.swing.JFrame {
             = java.util.logging.Logger.getLogger(vistaRegistroEstudiantes.class.getName());
 
     private final ControladorEstudiante controlador;
-    
-    public vistaRegistroEstudiantes() {
+    public vistaRegistroEstudiantes(){
         this(new ControladorEstudiante());
         this.controlador.cargarDatosIniciales(
             new lectura.LectoresCsv.LectorEstudiantesCsv(java.nio.file.Path.of("estudiantes.csv"))
         );
         actualizarTabla();
     }
+    
     
     public void actualizarTabla() {
         javax.swing.table.DefaultTableModel modeloTabla = 
@@ -57,6 +57,7 @@ public class vistaRegistroEstudiantes extends javax.swing.JFrame {
                 return l;
             }
         });
+        configurarGuia();
         actualizarTabla();
     }
 
@@ -488,6 +489,30 @@ public class vistaRegistroEstudiantes extends javax.swing.JFrame {
         txtCedula.setBackground(java.awt.Color.WHITE);
         tblEstudiantes.clearSelection();
         txtCedula.requestFocus();
+    }
+    private void configurarGuia(){
+        javax.swing.JLabel lblGuia = new javax.swing.JLabel("  Para registrar: complete todos los campos y presione Guardar.   |   Para editar: seleccione una fila de la tabla, modifique los datos y presione Editar.");
+        lblGuia.setFont(new java.awt.Font("Segoe UI", java.awt.Font.ITALIC, 12));
+        lblGuia.setForeground(new java.awt.Color(30, 64, 175));
+        lblGuia.setOpaque(true);
+        lblGuia.setBackground(new java.awt.Color(241, 245, 249));
+        lblGuia.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 12, 8, 12));
+
+        txtCedula.setToolTipText("Ingrese los 10 dígitos numéricos de la cédula (no se puede modificar al editar)");
+        txtNombres.setToolTipText("Ingrese los nombres completos del estudiante");
+        txtApellidos.setToolTipText("Ingrese los apellidos completos del estudiante");
+        txtCorreo.setToolTipText("Ingrese un correo válido con @ y dominio (ej. nombre@epn.edu.ec)");
+        btnEditar.setToolTipText("Actualiza los datos del estudiante seleccionado en la tabla");
+        btnLimpiar.setToolTipText("Limpia el formulario y habilita el ingreso de un nuevo registro");
+        btnVolver.setToolTipText("Cierra esta ventana y regresa al menú principal");
+
+        java.awt.Container anterior = getContentPane();
+        javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.BorderLayout());
+        panel.add(lblGuia, java.awt.BorderLayout.NORTH);
+        panel.add(anterior, java.awt.BorderLayout.CENTER);
+        setContentPane(panel);
+        pack();
+        setLocationRelativeTo(null);
     }
     /**
      * @param args the command line arguments

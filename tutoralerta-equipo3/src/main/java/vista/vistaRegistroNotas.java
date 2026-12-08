@@ -36,6 +36,28 @@ public class vistaRegistroNotas extends javax.swing.JFrame {
         tblNotas.getTableHeader().setBackground(new java.awt.Color(30, 41, 59));
         tblNotas.getTableHeader().setForeground(java.awt.Color.WHITE);
         tblNotas.getTableHeader().setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 13));
+        configurarGuia();
+    }
+    private void configurarGuia(){
+        javax.swing.JLabel lblGuia = new javax.swing.JLabel("  Escriba la evaluación y fecha, presione Cargar Lista, digite las notas (0 a 20) en la tabla y presione Guardar Notas.");
+        lblGuia.setFont(new java.awt.Font("Segoe UI", java.awt.Font.ITALIC, 12));
+        lblGuia.setForeground(new java.awt.Color(30, 64, 175));
+        lblGuia.setOpaque(true);
+        lblGuia.setBackground(new java.awt.Color(241, 245, 249));
+        lblGuia.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 12, 8, 12));
+
+        jTextField2.setToolTipText("Escriba el nombre de la evaluación (ej. Taller 1, Examen Parcial)");
+        jTextField1.setToolTipText("Ingrese la fecha de la evaluación en formato AAAA-MM-DD");
+        btnCargarLista.setToolTipText("Carga los estudiantes para ingresar o editar notas de esta evaluación");
+        btnVolver.setToolTipText("Cierra esta ventana y regresa al menú principal");
+
+        java.awt.Container anterior = getContentPane();
+        javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.BorderLayout());
+        panel.add(lblGuia, java.awt.BorderLayout.NORTH);
+        panel.add(anterior, java.awt.BorderLayout.CENTER);
+        setContentPane(panel);
+        pack();
+        setLocationRelativeTo(null);
     }
     /**
      * This method is called from within the constructor to initialize the form.

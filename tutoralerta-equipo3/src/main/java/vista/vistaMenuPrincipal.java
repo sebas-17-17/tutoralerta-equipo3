@@ -65,23 +65,20 @@ public class vistaMenuPrincipal extends javax.swing.JFrame {
             }
         });
     }
-    
-    
-    private void construirInterfaz() {
+ 
+    private void construirInterfaz(){
         setTitle("TutorAlerta - Menú Principal");
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setResizable(false);
 
-        
         getContentPane().removeAll();
         getContentPane().setLayout(new BorderLayout());
 
         JPanel panelFondo = new JPanel(new BorderLayout(0, 20));
         panelFondo.setBackground(new Color(245, 247, 250));
-        panelFondo.setBorder(BorderFactory.createEmptyBorder(30, 45, 35, 45));
+        panelFondo.setBorder(BorderFactory.createEmptyBorder(30, 45, 30, 45));
 
-        // Encabezado
-        JPanel panelEncabezado = new JPanel(new GridLayout(2, 1, 0, 5));
+        JPanel panelEncabezado = new JPanel(new GridLayout(3, 1, 0, 5));
         panelEncabezado.setOpaque(false);
 
         JLabel lblTitulo = new JLabel("TutorAlerta", SwingConstants.CENTER);
@@ -92,28 +89,34 @@ public class vistaMenuPrincipal extends javax.swing.JFrame {
         lblSubtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         lblSubtitulo.setForeground(new Color(100, 116, 139));
 
+        JLabel lblInstruccion = new JLabel("Seleccione una opción:", SwingConstants.CENTER);
+        lblInstruccion.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        lblInstruccion.setForeground(new Color(71, 85, 105));
+
         panelEncabezado.add(lblTitulo);
         panelEncabezado.add(lblSubtitulo);
-
-       
+        panelEncabezado.add(lblInstruccion);
+        
         JPanel panelBotones = new JPanel(new GridLayout(4, 1, 0, 12));
         panelBotones.setOpaque(false);
         
         btnEstudiantes = crearBoton("Registrar Estudiantes", new Color(37, 99, 235));
+        btnEstudiantes.setToolTipText("Administrar la nómina: registrar nuevos estudiantes o editar sus datos");
         btnAsistencia = crearBoton("Tomar Asistencia", new Color(13, 148, 136));
+        btnAsistencia.setToolTipText("Gestionar la asistencia diaria del curso por fecha");
         btnNotas = crearBoton("Registrar Notas", new Color(79, 70, 229));
+        btnNotas.setToolTipText("Crear evaluaciones e ingresar o actualizar calificaciones");
         btnSalir = crearBoton("Salir", new Color(225, 29, 72));
-
+        btnSalir.setToolTipText("Cerrar la aplicación TutorAlerta");
 
         panelBotones.add(btnEstudiantes);
         panelBotones.add(btnAsistencia);
         panelBotones.add(btnNotas);
         panelBotones.add(btnSalir);
 
-        
-        JLabel lblPie = new JLabel("Seleccione una opción para continuar", SwingConstants.CENTER);
-        lblPie.setFont(new Font("Segoe UI", Font.ITALIC, 12));
-        lblPie.setForeground(new Color(148, 163, 184));
+        JLabel lblPie = new JLabel("Pase el cursor sobre cada botón para ver detalles", SwingConstants.CENTER);
+        lblPie.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        lblPie.setForeground(new Color(71, 85, 105));
 
         panelFondo.add(panelEncabezado, BorderLayout.NORTH);
         panelFondo.add(panelBotones, BorderLayout.CENTER);
@@ -121,10 +124,9 @@ public class vistaMenuPrincipal extends javax.swing.JFrame {
 
         getContentPane().add(panelFondo, BorderLayout.CENTER);
 
-        setSize(450, 445);
-        setLocationRelativeTo(null); // Centra la ventana en pantalla
+        setSize(450, 475);
+        setLocationRelativeTo(null);
     }
-    
     private JButton crearBoton(String texto, Color colorFondo) {
         JButton boton = new JButton(texto);
         boton.setFont(new Font("Segoe UI", Font.BOLD, 15));

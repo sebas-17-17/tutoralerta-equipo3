@@ -36,7 +36,7 @@ public class vistaRegistroAsistencia extends javax.swing.JFrame {
         getContentPane().setBackground(Color.WHITE);
         txtFecha.setText(LocalDate.now().toString());
         configurarEstiloTabla();
-        
+        configurarGuia();
         tblAsistencia.getModel().addTableModelListener(new javax.swing.event.TableModelListener() {
             @Override
             public void tableChanged(javax.swing.event.TableModelEvent e) {
@@ -76,7 +76,28 @@ public class vistaRegistroAsistencia extends javax.swing.JFrame {
         tblAsistencia.getTableHeader().setForeground(Color.WHITE);
         tblAsistencia.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
     }
+    private void configurarGuia(){
+        javax.swing.JLabel lblGuia = new javax.swing.JLabel("  Indique la fecha y presione Cargar Lista para desplegar el curso; luego marque Presente/Ausente y presione Guardar Asistencia.");
+        lblGuia.setFont(new Font("Segoe UI", Font.ITALIC, 12));
+        lblGuia.setForeground(new Color(30, 64, 175));
+        lblGuia.setOpaque(true);
+        lblGuia.setBackground(new Color(241, 245, 249));
+        lblGuia.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 12, 8, 12));
 
+        txtFecha.setToolTipText("Ingrese o verifique la fecha de la sesión en formato AAAA-MM-DD");
+        btnCargarEstudiantes.setToolTipText("Carga la lista de estudiantes o recupera la asistencia guardada de esa fecha");
+        btnMarcarTodos.setToolTipText("Marca automáticamente a todos los estudiantes de la tabla como presentes");
+        btnGuardarAsistencia.setToolTipText("Guarda el registro de asistencia y observaciones");
+        btnVolver.setToolTipText("Cierra esta ventana y regresa al menú principal");
+
+        java.awt.Container anterior = getContentPane();
+        javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.BorderLayout());
+        panel.add(lblGuia, java.awt.BorderLayout.NORTH);
+        panel.add(anterior, java.awt.BorderLayout.CENTER);
+        setContentPane(panel);
+        pack();
+        setLocationRelativeTo(null);
+    }
     public void cargarEstudiantesEnTabla(){
             try{
                 String fechaTexto =txtFecha.getText();
