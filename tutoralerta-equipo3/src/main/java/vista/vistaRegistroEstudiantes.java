@@ -37,6 +37,8 @@ public class vistaRegistroEstudiantes extends javax.swing.JFrame {
     public vistaRegistroEstudiantes(ControladorEstudiante controlador) {
         this.controlador = controlador;
         initComponents();
+        btnEditar.setEnabled(false);
+        
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         btnVolver.addActionListener(e -> this.dispose());
         this.getContentPane().setBackground(java.awt.Color.WHITE);
@@ -46,6 +48,11 @@ public class vistaRegistroEstudiantes extends javax.swing.JFrame {
         tblEstudiantes.getTableHeader().setForeground(java.awt.Color.WHITE); 
         tblEstudiantes.getTableHeader().setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 13));
         
+        tblEstudiantes.getSelectionModel().addListSelectionListener(e -> {
+    if (!e.getValueIsAdjusting()) {
+        btnEditar.setEnabled(tblEstudiantes.getSelectedRow() != -1);
+    }
+});
         tblEstudiantes.getTableHeader().setDefaultRenderer(new javax.swing.table.DefaultTableCellRenderer() {
             @Override
             public java.awt.Component getTableCellRendererComponent(javax.swing.JTable t, Object v, boolean s, boolean f, int r, int c) {

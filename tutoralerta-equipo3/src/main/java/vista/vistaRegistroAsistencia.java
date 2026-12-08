@@ -30,11 +30,31 @@ public class vistaRegistroAsistencia extends javax.swing.JFrame {
         this.controlador = controlador;
         this.controladorSesion = new ControladorSesion(controlador);
         initComponents();
+        btnMarcarTodos.setEnabled(false);
+
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setResizable(false);
         setLocationRelativeTo(null);
         getContentPane().setBackground(Color.WHITE);
         txtFecha.setText(LocalDate.now().toString());
+
+        txtFecha.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                btnMarcarTodos.setEnabled(false);
+            }
+
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                btnMarcarTodos.setEnabled(false);
+            }
+
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                btnMarcarTodos.setEnabled(false);
+            }
+        });
+
         configurarEstiloTabla();
         configurarGuia();
         tblAsistencia.getModel().addTableModelListener(new javax.swing.event.TableModelListener() {
@@ -42,17 +62,17 @@ public class vistaRegistroAsistencia extends javax.swing.JFrame {
             public void tableChanged(javax.swing.event.TableModelEvent e) {
                 int row = e.getFirstRow();
                 int col = e.getColumn();
-                
+
                 if (row >= 0 && (col == 2 || col == 3)) {
                     DefaultTableModel modelo = (DefaultTableModel) tblAsistencia.getModel();
                     Boolean valor = (Boolean) modelo.getValueAt(row, col);
-                    
+
                     if (Boolean.TRUE.equals(valor)) {
                         int columnaContraria = (col == 2) ? 3 : 2;
                         if (Boolean.TRUE.equals(modelo.getValueAt(row, columnaContraria))) {
                             modelo.setValueAt(false, row, columnaContraria);
                         }
-                    }else if (Boolean.FALSE.equals(valor) && col == 3) {
+                    } else if (Boolean.FALSE.equals(valor) && col == 3) {
                         Object[] fila = new Object[]{
                             modelo.getValueAt(row, 0),
                             modelo.getValueAt(row, 1),
@@ -98,40 +118,49 @@ public class vistaRegistroAsistencia extends javax.swing.JFrame {
         pack();
         setLocationRelativeTo(null);
     }
-    public void cargarEstudiantesEnTabla(){
-            try{
-                String fechaTexto =txtFecha.getText();
-                boolean yaExisteSesion= controladorSesion.existeSesionFecha(fechaTexto);
-                if (yaExisteSesion){
-                    JOptionPane.showMessageDialog(
-                        this,
-                        "Advertencia: Ya existe una sesión de asistencia registrada para la fecha " + fechaTexto + ".\nSe cargarán los datos guardados de ese archivo.",
-                        "Sesión existente",  JOptionPane.WARNING_MESSAGE
-                    );
-                }
-                List<Object[]> filas = controladorSesion.cargarListaPresentes(fechaTexto);
-                DefaultTableModel modeloTabla =(DefaultTableModel) tblAsistencia.getModel();
-                modeloTabla.setRowCount(0);
-                for (Object[] fila : filas){
-                    modeloTabla.addRow(fila);
-                }
-                if (filas.isEmpty()){
-                    JOptionPane.showMessageDialog(
-                        this,
-                        "No hay estudiantes registrados para cargar.",
-                        "Lista vacía",
-                        JOptionPane.INFORMATION_MESSAGE
-                    );
-                }
-            } catch (IllegalArgumentException ex){
-                JOptionPane.showMessageDialog(
-                    this,
-                    ex.getMessage(),
-                    "Fecha inválida",
-                    JOptionPane.WARNING_MESSAGE
+    public void cargarEstudiantesEnTabla() {
+    boolean hayFilasCargadas = false;
+
+    try {
+        String fechaTexto = txtFecha.getText();
+        boolean yaExisteSesion = controladorSesion.existeSesionFecha(fechaTexto);
+        if (yaExisteSesion) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Advertencia: Ya existe una sesión de asistencia registrada para la fecha " + fechaTexto + ".\nSe cargarán los datos guardados de ese archivo.",
+                "Sesión existente",
+                JOptionPane.WARNING_MESSAGE
             );
         }
+
+        List<Object[]> filas = controladorSesion.cargarListaPresentes(fechaTexto);
+        DefaultTableModel modeloTabla = (DefaultTableModel) tblAsistencia.getModel();
+        modeloTabla.setRowCount(0);
+        for (Object[] fila : filas) {
+            modeloTabla.addRow(fila);
+        }
+
+        if (filas.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                this,
+                "No hay estudiantes registrados para cargar.",
+                "Lista vacía",
+                JOptionPane.INFORMATION_MESSAGE
+            );
+        }
+
+        hayFilasCargadas = modeloTabla.getRowCount() > 0;
+    } catch (IllegalArgumentException ex) {
+        JOptionPane.showMessageDialog(
+            this,
+            ex.getMessage(),
+            "Fecha inválida",
+            JOptionPane.WARNING_MESSAGE
+        );
+    } finally {
+        btnMarcarTodos.setEnabled(hayFilasCargadas);
     }
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
