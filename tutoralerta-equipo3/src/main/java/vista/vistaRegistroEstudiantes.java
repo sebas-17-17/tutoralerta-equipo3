@@ -402,7 +402,17 @@ public class vistaRegistroEstudiantes extends javax.swing.JFrame {
             return;
         }
         
-    // 3. Validar que la cédula no exista previamente 
+    // 3. Validar formato de correo institucional (@epn.edu.ec)
+        if (!controlador.esCorreoValido(correo)) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                "Error: El correo debe tener el formato nombre@epn.edu.ec.",
+                "Correo inválido",
+                javax.swing.JOptionPane.WARNING_MESSAGE);
+            txtCorreo.requestFocus();
+            return;
+        }
+        
+    // 4. Validar que la cédula no exista previamente 
         if (controlador.existeCedula(cedula)) {
             javax.swing.JOptionPane.showMessageDialog(this, 
                 "Error: Ya existe un estudiante registrado con la cédula " + cedula + ".", 
@@ -412,7 +422,7 @@ public class vistaRegistroEstudiantes extends javax.swing.JFrame {
             return;
         } 
         
-    // 4. Si la cédula NO existe, se guarda como registro nuevo
+    // 5. Si la cédula NO existe, se guarda como registro nuevo
     controlador.agregarEstudiante(new modelo.Estudiante(cedula, nombres, apellidos, correo));
     actualizarTabla();
     
@@ -455,16 +465,25 @@ public class vistaRegistroEstudiantes extends javax.swing.JFrame {
     return;
         }
         
-        String cedula = txtCedula.getText();
-        String nombres = txtNombres.getText();
-        String apellidos = txtApellidos.getText();
-        String correo = txtCorreo.getText();
+        String cedula = txtCedula.getText().trim();
+        String nombres = txtNombres.getText().trim();
+        String apellidos = txtApellidos.getText().trim();
+        String correo = txtCorreo.getText().trim();
         
         if(nombres.equals("") || apellidos.equals("") || correo.equals("")) {
             javax.swing.JOptionPane.showMessageDialog(this,
                     "Error: No puede dejar nombres, apellidos o correo vacíos.",
                     "Campos obligatorios",
                     javax.swing.JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
+        if (!controlador.esCorreoValido(correo)) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                "Error: El correo debe tener el formato nombre@epn.edu.ec.",
+                "Correo inválido",
+                javax.swing.JOptionPane.WARNING_MESSAGE);
+            txtCorreo.requestFocus();
             return;
         }
         

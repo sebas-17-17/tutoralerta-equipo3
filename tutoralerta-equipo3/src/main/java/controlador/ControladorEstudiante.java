@@ -76,6 +76,13 @@ public class ControladorEstudiante {
         }
         return cedula.trim().matches("\\d{10}");
     }
+    
+    public boolean esCorreoValido(String correo) {
+    if (correo == null) {
+        return false;
+    }
+    return correo.trim().matches("^[A-Za-z0-9._%+-]+@epn\\.edu\\.ec$");
+}
 
     public boolean existeCedula(String cedula) {
         if (cedula == null) {
