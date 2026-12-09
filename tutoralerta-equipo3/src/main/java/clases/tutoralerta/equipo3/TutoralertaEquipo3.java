@@ -2,7 +2,7 @@ package clases.tutoralerta.equipo3;
 
 import controlador.ControladorEstudiante;
 import java.nio.file.Path;
-import java.nio.file.Paths;
+import lectura.RutasDatos;
 import javax.swing.SwingUtilities;
 import lectura.FuenteDatos;
 import lectura.LectoresCsv.LectorEstudiantesCsv;
@@ -12,7 +12,7 @@ import vista.vistaMenuPrincipal;
 public class TutoralertaEquipo3 {
 
     public static void main(String[] args) {
-        Path rutaCsv = Paths.get("estudiantes.csv");
+        Path rutaCsv = RutasDatos.obtenerArchivoEstudiantes();
 
         FuenteDatos<Estudiante> lectorEstudiantes = new LectorEstudiantesCsv(rutaCsv);
 

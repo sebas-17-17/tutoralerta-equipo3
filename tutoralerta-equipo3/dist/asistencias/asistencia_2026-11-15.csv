@@ -1,14 +1,14 @@
-﻿cedula;estudiante;presente;ausente;observacion
-1723456789;Almeida Castro Sofía Valentina;true;false;
-0912345678;Benítez Mora Diego Fernando;true;false;
-1754321098;Cevallos Paredes Camila Alejandra;true;false;
-1803456712;Delgado Torres Mateo Sebastián;true;false;
-0104567890;Espinoza Vera Valeria Nicole;true;false;
-1102345671;Fernández Jiménez Juan Pablo;true;false;
-1309876543;Gómez Salazar Daniela Estefanía;true;false;
-1719876540;Herrera Ortiz Andrés Felipe;true;false;
-1712345678;López Pérez Ana María;true;false;
-0987654321;Mendoza Ruiz Carlos Andrés;true;false;
-0923456781;Naranjo Silva Gabriela Fernanda;true;false;
-1708765432;Zambrano León Luis Alberto;true;false;
-1752637628;Zapata Alez Wilmer Carlos;true;false;
+id_asistencia;cedula;presente
+1;1723456789;true
+2;0912345678;true
+3;1754321098;true
+4;1803456712;true
+5;0104567890;true
+6;1102345671;true
+7;1309876543;true
+8;1719876540;true
+9;1712345678;true
+10;0987654321;true
+11;0923456781;true
+12;1708765432;true
+13;1752637628;true

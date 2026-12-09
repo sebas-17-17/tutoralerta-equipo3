@@ -39,56 +39,33 @@ public class vistaRegistroAsistencia extends javax.swing.JFrame {
         getContentPane().setBackground(Color.WHITE);
         txtFecha.setText(LocalDate.now().toString());
 
-        txtFecha.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+        txtFecha.getDocument().addDocumentListener(
+                new javax.swing.event.DocumentListener() {
             @Override
             public void insertUpdate(javax.swing.event.DocumentEvent e) {
-                btnMarcarTodos.setEnabled(false);
+                limpiarTablaAsistencia();
             }
-
             @Override
             public void removeUpdate(javax.swing.event.DocumentEvent e) {
-                btnMarcarTodos.setEnabled(false);
+                limpiarTablaAsistencia();
             }
-
             @Override
             public void changedUpdate(javax.swing.event.DocumentEvent e) {
-                btnMarcarTodos.setEnabled(false);
+                limpiarTablaAsistencia();
             }
         });
-
         configurarEstiloTabla();
         configurarGuia();
-        tblAsistencia.getModel().addTableModelListener(new javax.swing.event.TableModelListener() {
-            @Override
-            public void tableChanged(javax.swing.event.TableModelEvent e) {
-                int row = e.getFirstRow();
-                int col = e.getColumn();
-
-                if (row >= 0 && (col == 2 || col == 3)) {
-                    DefaultTableModel modelo = (DefaultTableModel) tblAsistencia.getModel();
-                    Boolean valor = (Boolean) modelo.getValueAt(row, col);
-
-                    if (Boolean.TRUE.equals(valor)) {
-                        int columnaContraria = (col == 2) ? 3 : 2;
-                        if (Boolean.TRUE.equals(modelo.getValueAt(row, columnaContraria))) {
-                            modelo.setValueAt(false, row, columnaContraria);
-                        }
-                    } else if (Boolean.FALSE.equals(valor) && col == 3) {
-                        Object[] fila = new Object[]{
-                            modelo.getValueAt(row, 0),
-                            modelo.getValueAt(row, 1),
-                            modelo.getValueAt(row, 2),
-                            modelo.getValueAt(row, 3),
-                            modelo.getValueAt(row, 4)};
-                        controladorSesion.desmarcarAusente(fila);
-                        modelo.setValueAt(fila[2], row, 2);
-                        modelo.setValueAt(fila[4], row, 4);
-                    }
-                }
-            }
-        });
     }
-   
+
+    private void limpiarTablaAsistencia() {
+        if (tblAsistencia.isEditing()) {
+            tblAsistencia.getCellEditor().cancelCellEditing();
+        }
+        DefaultTableModel modeloTabla = (DefaultTableModel) tblAsistencia.getModel();
+        modeloTabla.setRowCount(0);
+        btnMarcarTodos.setEnabled(false);
+    }
 
     private void aplicarPaleta() {
         getContentPane().setBackground(PaletaColores.FONDO_SUAVE);
@@ -115,15 +92,14 @@ public class vistaRegistroAsistencia extends javax.swing.JFrame {
 
     private void configurarGuia() {
         javax.swing.JLabel lblGuia = new javax.swing.JLabel(
-            "<html>Indique la fecha y presione <b>Cargar Lista</b>; luego marque Presente/Ausente y presione <b>Guardar Asistencia</b>.</html>"
+            "<html>Indique la fecha y presione <b>Cargar Lista</b>; desmarque a los estudiantes ausentes y presione <b>Guardar Asistencia</b>.</html>"
         );
         PaletaColores.estilizarBarraGuia(lblGuia);
         lblGuia.setPreferredSize(new java.awt.Dimension(555, 45)); 
 
         txtFecha.setToolTipText("Ingrese o verifique la fecha de la sesión en formato AAAA-MM-DD");
         btnCargarEstudiantes.setToolTipText("Carga la lista de estudiantes o recupera la asistencia guardada de esa fecha");
-        btnMarcarTodos.setToolTipText("Marca automáticamente a todos los estudiantes de la tabla como presentes");
-        btnGuardarAsistencia.setToolTipText("Guarda el registro de asistencia y observaciones");
+        btnGuardarAsistencia.setToolTipText("Guarda el registro de asistencia de la fecha seleccionada");
         btnVolver.setToolTipText("Cierra esta ventana y regresa al menú principal");
 
         java.awt.Container anterior = getContentPane();
@@ -330,33 +306,32 @@ public class vistaRegistroAsistencia extends javax.swing.JFrame {
     }//GEN-LAST:event_btnVolverActionPerformed
 
     private void btnMarcarTodosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMarcarTodosActionPerformed
-        DefaultTableModel modeloTabla = (DefaultTableModel) tblAsistencia.getModel();
+        DefaultTableModel modeloTabla =
+                (DefaultTableModel) tblAsistencia.getModel();
+
         for (int fila = 0; fila < modeloTabla.getRowCount(); fila++) {
-            Object[] registro = new Object[]{
-                modeloTabla.getValueAt(fila, 0),
-                modeloTabla.getValueAt(fila, 1),
-                modeloTabla.getValueAt(fila, 2),
-                modeloTabla.getValueAt(fila, 3),
-                modeloTabla.getValueAt(fila, 4)
-            };
-            controladorSesion.desmarcarAusente(registro);
-            modeloTabla.setValueAt(registro[2], fila, 2);
-            modeloTabla.setValueAt(registro[3], fila, 3);
-            modeloTabla.setValueAt(registro[4], fila, 4);
+            modeloTabla.setValueAt(true, fila, 2);
         }
     }//GEN-LAST:event_btnMarcarTodosActionPerformed
 
     private void btnGuardarAsistenciaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarAsistenciaActionPerformed
     String fecha = txtFecha.getText().trim();
-       if (fecha.isEmpty()){
-           JOptionPane.showMessageDialog(
+        if (fecha.isEmpty()){
+            JOptionPane.showMessageDialog(
                this, 
                "Por favor ingrese una fecha válida (AAAA-MM-DD).", 
                "Validación", 
                JOptionPane.WARNING_MESSAGE
-           );
+            );
            return;
-       }
+        }
+       
+        if (tblAsistencia.isEditing()) {
+            if (!tblAsistencia.getCellEditor().stopCellEditing()) {
+               return;
+            }
+        }
+       
        DefaultTableModel modeloTabla = (DefaultTableModel) tblAsistencia.getModel();
        if (modeloTabla.getRowCount() == 0){
            JOptionPane.showMessageDialog(
@@ -385,9 +360,7 @@ public class vistaRegistroAsistencia extends javax.swing.JFrame {
                Object[] fila = new Object[] {
                    modeloTabla.getValueAt(i, 0), //Cédula
                    modeloTabla.getValueAt(i, 1), //Estudiante
-                   modeloTabla.getValueAt(i, 2), //Presente (Boolean)
-                   modeloTabla.getValueAt(i, 3), //Ausente (Boolean)
-                   modeloTabla.getValueAt(i, 4)  //Observación
+                   modeloTabla.getValueAt(i, 2) //Presente (Boolean)
                };
                datosTabla.add(fila);
            }

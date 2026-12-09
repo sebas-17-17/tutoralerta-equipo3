@@ -1,13 +1,10 @@
 package controlador;
 
 import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -16,86 +13,105 @@ import lectura.LectoresCsv.LectorNotasCsv;
 import modelo.Estudiante;
 import modelo.Evaluacion;
 import modelo.Nota;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.HashSet;
+import java.util.Set;
 
 public class ControladorNota {
 
     private static final double NOTA_MIN = 0.0;
     private static final double NOTA_MAX = 20.0;
-    private static final String CARPETA_NOTAS = "notas";
     private final ControladorEstudiante controladorEstudiante;
+    private final ControladorEvaluacion controladorEvaluacion;
 
     public ControladorNota(ControladorEstudiante controladorEstudiante) {
         this.controladorEstudiante = controladorEstudiante;
-        obtenerCarpetaNotas();
-    }
-
-    private File obtenerCarpetaNotas() {
-        File directorio = new File(CARPETA_NOTAS);
-        if (!directorio.exists()) {
-            directorio.mkdir();
-        }
-        return directorio;
+        this.controladorEvaluacion = new ControladorEvaluacion();
     }
 
     public String validarNombreEvaluacion(String nombreEvaluacion) {
-        if (nombreEvaluacion == null || nombreEvaluacion.trim().isEmpty()) {
-            throw new IllegalArgumentException("El campo Evaluación está vacío. Escriba el nombre de la evaluación (ej. Parcial 1, Taller 2).");
-        }
-        String limpia = nombreEvaluacion.trim();
-        if (limpia.contains(";")) {
-            throw new IllegalArgumentException("El nombre de la evaluación no puede contener el carácter punto y coma (;).");
-        }
-        return limpia;
+        return controladorEvaluacion.validarNombreEvaluacion(nombreEvaluacion);
     }
 
     public LocalDate validarFecha(String textoFecha) {
-        if (textoFecha == null || textoFecha.trim().isEmpty()) {
-            throw new IllegalArgumentException("El campo Fecha está vacío. Ingrese una fecha en formato AAAA-MM-DD (ej. 2026-12-08).");
-        }
-        String limpia = textoFecha.trim();
-        if (!limpia.matches("\\d{4}-\\d{2}-\\d{2}")) {
-            throw new IllegalArgumentException("Formato de fecha inválido ('" + limpia + "'). Use exactamente AAAA-MM-DD (ej. 2026-12-08).");
-        }
-        try {
-            return LocalDate.parse(limpia);
-        } catch (DateTimeParseException e) {
-            throw new IllegalArgumentException("La fecha '" + limpia + "' no existe en el calendario. Verifique el mes y el día.");
-        }
+        return controladorEvaluacion.validarFecha(textoFecha);
     }
 
-    public List<Object[]> obtenerListaEstudiantesNotas(
-            String nombreEvaluacion, String textoFecha) {
+    private void validarRelacionEstudiante(String cedula) {
+        if (cedula == null || !cedula.matches("\\d{10}")) {
+            throw new IllegalArgumentException(
+                    "La cédula del estudiante debe contener exactamente 10 dígitos.");
+        }
+        if (!controladorEstudiante.existeCedula(cedula)) {
+            throw new IllegalArgumentException(
+                    "No existe un estudiante registrado con la cédula " + cedula + ".");
+        }
+    }
+    
+    public List<Nota> obtenerNotasEvaluacion(int id_Evaluacion)
+            throws IOException {
 
-        validarNombreEvaluacion(nombreEvaluacion);
-        validarFecha(textoFecha);
+        Path archivo = controladorEvaluacion.obtenerArchivoNotas(id_Evaluacion);
 
-        List<Object[]> filas = new ArrayList<>();
-
-        File archivoNotas = new File(obtenerCarpetaNotas(), "notas.csv");
-        LectorNotasCsv lector = new LectorNotasCsv(archivoNotas.toPath());
-        List<Nota> notasGuardadas = lector.leer();
-
-        Map<String, String> calificaciones = new HashMap<>();
-        for (Nota nota : notasGuardadas) {
-            if (nota.nombreEvaluacion().equalsIgnoreCase(nombreEvaluacion.trim())) {
-                calificaciones.put(
-                        nota.cedulaEstudiante(),
-                        String.valueOf(nota.calificacion())
-                );
-            }
+        if (Files.notExists(archivo)) {
+            return new ArrayList<>();
         }
 
+        if (!Files.isRegularFile(archivo)) {
+            throw new IOException(
+                    "No se puede acceder al archivo " + archivo);
+        }
+        LectorNotasCsv lector = new LectorNotasCsv(archivo);
+        List<Nota> notas = lector.leer();
+        for (Nota nota : notas) {
+            validarRelacionEstudiante(nota.cedulaEstudiante());
+            if (nota.id_Evaluacion() != id_Evaluacion) {
+                throw new IllegalArgumentException("La nota con ID " + nota.id_Nota()
+                        + " no pertenece a la evaluación "+ id_Evaluacion + ".");
+            }
+        }
+        return notas;
+    }
+    
+    public List<Object[]> obtenerListaEstudiantesNotas(
+            String nombreEvaluacion, String textoFecha) {
+        String nombre = validarNombreEvaluacion(nombreEvaluacion);
+        LocalDate fecha = validarFecha(textoFecha);
+        List<Object[]> filas = new ArrayList<>();
+        Map<String, String> calificaciones = new HashMap<>();
+
+        try {
+            Evaluacion evaluacion = controladorEvaluacion.buscarEvaluacion(
+                    nombre, fecha);
+            if (evaluacion != null) {
+                List<Nota> notasGuardadas = obtenerNotasEvaluacion(
+                        evaluacion.id_Evaluacion());
+                for (Nota nota : notasGuardadas) {
+                    calificaciones.put(
+                            nota.cedulaEstudiante(),
+                            String.valueOf(nota.calificacion())
+                    );
+                }
+            }
+
+        } catch (IOException e) {
+            throw new IllegalStateException(
+                    "Error al recuperar las notas: " + e.getMessage(), e);
+        }
         List<Estudiante> estudiantes = controladorEstudiante.ordenPorApellido();
 
         for (Estudiante est : estudiantes) {
-            String calificacion = calificaciones.getOrDefault(est.cedula(), "");
+            String calificacion = calificaciones.getOrDefault(
+                    est.cedula(), "");
+
             filas.add(new Object[]{
                 est.cedula(),
                 est.apellidos() + " " + est.nombres(),
                 calificacion
             });
         }
-
+        
         return filas;
     }
 
@@ -130,82 +146,242 @@ public class ControladorNota {
         return nota;
     }
 
-    public List<Nota> validarYConstruirNotas(String nombreEvaluacion, String textoFecha, List<Object[]> filasTabla) {
-        String evalLimpia = validarNombreEvaluacion(nombreEvaluacion);
-        validarFecha(textoFecha);
+    private int generarIdNota() throws IOException {
+        int id_Mayor = 0;
+        Set<Integer> identificadores = new HashSet<>();
 
-        if (filasTabla == null || filasTabla.isEmpty()) {
-            throw new IllegalArgumentException("No hay estudiantes cargados en la tabla. Presione 'Cargar Lista' antes de guardar.");
+        List<Evaluacion> evaluaciones =
+                controladorEvaluacion.obtenerEvaluaciones();
+
+        for (Evaluacion evaluacion : evaluaciones) {
+            List<Nota> notas = obtenerNotasEvaluacion(
+                    evaluacion.id_Evaluacion());
+
+            for (Nota nota : notas) {
+                if (!identificadores.add(nota.id_Nota())) {
+                    throw new IllegalArgumentException(
+                            "ID de nota duplicado: " + nota.id_Nota());
+                }
+
+                if (nota.id_Nota() > id_Mayor) {
+                    id_Mayor = nota.id_Nota();
+                }
+            }
         }
 
-        List<Nota> notasValidas = new ArrayList<>();
+        return Math.addExact(id_Mayor, 1);
+    }
+    
+    public List<Nota> validarYConstruirNotas(String nombreEvaluacion, String textoFecha,
+            List<Object[]> filasTabla) throws IOException {
+
+        String nombre = validarNombreEvaluacion(nombreEvaluacion);
+        LocalDate fecha = validarFecha(textoFecha);
+
+        if (filasTabla == null || filasTabla.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "No hay estudiantes cargados en la tabla. Presione 'Cargar Lista' antes de guardar.");
+        }
+
+        List<String> cedulas = new ArrayList<>();
+        Map<String, Double> calificaciones = new HashMap<>();
+
         for (Object[] fila : filasTabla) {
             String cedula = String.valueOf(fila[0]).trim();
             String estudiante = String.valueOf(fila[1]).trim();
-            double calificacion = validarCalificacion(fila[2], estudiante);
-            notasValidas.add(new Nota(cedula, evalLimpia, calificacion));
+
+            validarRelacionEstudiante(cedula);
+
+            double calificacion = validarCalificacion(
+                    fila[2], estudiante);
+
+            if (calificaciones.containsKey(cedula)) {
+                throw new IllegalArgumentException(
+                        "Nota duplicada para el estudiante " + cedula);
+            }
+
+            cedulas.add(cedula);
+            calificaciones.put(cedula, calificacion);
         }
+
+        int siguienteId = generarIdNota();
+
+        Evaluacion evaluacion =
+                controladorEvaluacion.obtenerOCrearEvaluacion(
+                        nombre, fecha.toString());
+
+        int id_Evaluacion = evaluacion.id_Evaluacion();
+
+        List<Nota> notasAnteriores =
+                obtenerNotasEvaluacion(id_Evaluacion);
+
+        Map<String, Integer> identificadores = new HashMap<>();
+
+        for (Nota nota : notasAnteriores) {
+            identificadores.put(
+                    nota.cedulaEstudiante(), nota.id_Nota());
+        }
+
+        List<Nota> notasValidas = new ArrayList<>();
+
+        for (String cedula : cedulas) {
+            int id_Nota;
+
+            if (identificadores.containsKey(cedula)) {
+                id_Nota = identificadores.get(cedula);
+            } else {
+                id_Nota = siguienteId;
+                siguienteId = Math.addExact(siguienteId, 1);
+            }
+
+            notasValidas.add(new Nota(
+                    id_Nota,
+                    cedula,
+                    id_Evaluacion,
+                    calificaciones.get(cedula)
+            ));
+        }
+
         return notasValidas;
     }
 
-    public void guardarEvaluacion(Evaluacion evaluacion) throws IOException {
-        File archivo = new File(obtenerCarpetaNotas(), "evaluaciones.csv");
-        List<String> lineas = new ArrayList<>();
-        lineas.add("evaluacion;fecha");
+    public void guardarNotas(List<Nota> nuevasNotas,
+            String textoFecha) throws IOException {
 
-        if (archivo.exists()) {
-            for (String linea : Files.readAllLines(archivo.toPath(), StandardCharsets.UTF_8)) {
-                String limpia = linea.replace("\uFEFF", "").trim();
-                if (limpia.isEmpty() || limpia.toLowerCase().startsWith("evaluacion")) {
-                    continue;
-                }
-                String[] partes = limpia.split(";");
-                if (partes.length >= 2 && !partes[0].equalsIgnoreCase(evaluacion.nombre())) {
-                    lineas.add(partes[0] + ";" + partes[1]);
-                }
-            }
-        }
-        lineas.add(evaluacion.nombre() + ";" + evaluacion.fecha());
-
-        try (BufferedWriter bw = new BufferedWriter(new FileWriter(archivo, StandardCharsets.UTF_8))) {
-            bw.write('\uFEFF');
-            for (String l : lineas) {
-                bw.write(l);
-                bw.newLine();
-            }
-        }
-    }
-
-    public void guardarNotas(List<Nota> nuevasNotas, String textoFecha) throws IOException {
         if (nuevasNotas == null || nuevasNotas.isEmpty()) {
-            throw new IllegalArgumentException("No hay notas válidas para guardar.");
+            throw new IllegalArgumentException(
+                    "No hay notas válidas para guardar.");
         }
 
-        String nombreEval = validarNombreEvaluacion(nuevasNotas.get(0).nombreEvaluacion());
-        LocalDate fechaEval = validarFecha(textoFecha);
+        LocalDate fecha = validarFecha(textoFecha);
+        int id_Evaluacion = nuevasNotas.get(0).id_Evaluacion();
 
-        guardarEvaluacion(new Evaluacion(nombreEval, fechaEval));
+        Evaluacion evaluacion =
+                controladorEvaluacion.buscarEvaluacion(id_Evaluacion);
 
-        File archivo = new File(obtenerCarpetaNotas(), "notas.csv");
-        List<Nota> anteriores = new LectorNotasCsv(archivo.toPath()).leer();
-        List<String> lineas = new ArrayList<>();
-        lineas.add("cedula;evaluacion;calificacion");
+        if (evaluacion == null) {
+            throw new IllegalArgumentException(
+                    "No existe una evaluación con el ID "
+                    + id_Evaluacion);
+        }
 
-        for (Nota n : anteriores) {
-            if (!n.nombreEvaluacion().equalsIgnoreCase(nombreEval)) {
-                lineas.add(n.cedulaEstudiante() + ";" + n.nombreEvaluacion() + ";" + n.calificacion());
+        if (!evaluacion.fecha().equals(fecha)) {
+            throw new IllegalArgumentException(
+                    "La fecha no corresponde a la evaluación registrada.");
+        }
+
+        Map<Integer, Nota> identificadores = new HashMap<>();
+
+        for (Evaluacion registrada :
+                controladorEvaluacion.obtenerEvaluaciones()) {
+
+            for (Nota nota :
+                    obtenerNotasEvaluacion(registrada.id_Evaluacion())) {
+
+                if (identificadores.putIfAbsent(
+                        nota.id_Nota(), nota) != null) {
+
+                    throw new IllegalArgumentException(
+                            "ID de nota duplicado: " + nota.id_Nota());
+                }
             }
         }
-        for (Nota n : nuevasNotas) {
-            lineas.add(n.cedulaEstudiante() + ";" + n.nombreEvaluacion() + ";" + n.calificacion());
+
+        Map<String, Nota> notasFinales = new HashMap<>();
+
+        for (Nota nota : obtenerNotasEvaluacion(id_Evaluacion)) {
+            notasFinales.put(nota.cedulaEstudiante(), nota);
         }
 
-        try (BufferedWriter bw = new BufferedWriter(new FileWriter(archivo, StandardCharsets.UTF_8))) {
-            bw.write('\uFEFF');
-            for (String l : lineas) {
-                bw.write(l);
+        Set<Integer> nuevosIdentificadores = new HashSet<>();
+        Set<String> cedulas = new HashSet<>();
+
+        for (Nota nota : nuevasNotas) {
+            validarRelacionEstudiante(nota.cedulaEstudiante());
+
+            if (nota.id_Evaluacion() != id_Evaluacion) {
+                throw new IllegalArgumentException(
+                        "La nota no pertenece a la evaluación seleccionada.");
+            }
+
+            if (nota.id_Nota() <= 0
+                    || !nuevosIdentificadores.add(nota.id_Nota())) {
+                throw new IllegalArgumentException(
+                        "ID de nota inválido o duplicado: "
+                        + nota.id_Nota());
+            }
+
+            if (!cedulas.add(nota.cedulaEstudiante())) {
+                throw new IllegalArgumentException(
+                        "Nota duplicada para el estudiante "
+                        + nota.cedulaEstudiante());
+            }
+
+            if (!Double.isFinite(nota.calificacion())
+                    || nota.calificacion() < NOTA_MIN
+                    || nota.calificacion() > NOTA_MAX) {
+                throw new IllegalArgumentException(
+                        "Calificación fuera del rango permitido.");
+            }
+
+            Nota registrada = identificadores.get(nota.id_Nota());
+
+            if (registrada != null
+                    && (!registrada.cedulaEstudiante().equals(
+                            nota.cedulaEstudiante())
+                    || registrada.id_Evaluacion() != id_Evaluacion)) {
+
+                throw new IllegalArgumentException(
+                        "El ID de nota pertenece a otro registro.");
+            }
+
+            Nota anterior = notasFinales.get(
+                    nota.cedulaEstudiante());
+
+            if (anterior != null
+                    && anterior.id_Nota() != nota.id_Nota()) {
+                throw new IllegalArgumentException(
+                        "No se puede modificar el ID de una nota existente.");
+            }
+
+            notasFinales.put(nota.cedulaEstudiante(), nota);
+        }
+
+        List<Nota> notasOrdenadas =
+                new ArrayList<>(notasFinales.values());
+
+        notasOrdenadas.sort(
+                (a, b) -> Integer.compare(a.id_Nota(), b.id_Nota()));
+
+        Path archivo = controladorEvaluacion.obtenerArchivoNotas(
+                id_Evaluacion);
+
+        Path temporal = Files.createTempFile(
+                archivo.getParent(), "notas_", ".tmp");
+
+        try {
+            try (BufferedWriter bw = Files.newBufferedWriter(
+                    temporal, StandardCharsets.UTF_8)) {
+
+                bw.write('\uFEFF');
+                bw.write("id_nota;cedula;id_evaluacion;calificacion");
                 bw.newLine();
+
+                for (Nota nota : notasOrdenadas) {
+                    bw.write(nota.id_Nota() + ";"
+                            + nota.cedulaEstudiante() + ";"
+                            + nota.id_Evaluacion() + ";"
+                            + nota.calificacion());
+
+                    bw.newLine();
+                }
             }
+
+            Files.move(temporal, archivo,
+                    StandardCopyOption.REPLACE_EXISTING);
+
+        } finally {
+            Files.deleteIfExists(temporal);
         }
     }
 }

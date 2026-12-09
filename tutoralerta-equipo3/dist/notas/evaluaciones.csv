@@ -1,2 +1,3 @@
-﻿evaluacion;fecha
-Primer Parcial;2026-11-25
+id_evaluacion;nombre_evaluacion;fecha
+1;Primer Parcial;2026-11-25
+2;Segundo Parcial;2026-11-25

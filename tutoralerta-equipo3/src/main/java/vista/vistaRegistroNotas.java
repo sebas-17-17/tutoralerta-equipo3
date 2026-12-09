@@ -314,7 +314,7 @@ try {
         controladorNota.guardarNotas(notasValidadas, fecha);
         javax.swing.JOptionPane.showMessageDialog(
             this,
-           "Notas guardadas en notas.csv.",
+            "Notas guardadas correctamente para la evaluación: " + evaluacion + ".",
             "Guardado",
             javax.swing.JOptionPane.INFORMATION_MESSAGE
         );

@@ -3,7 +3,8 @@ package modelo;
 
 
 public record Nota(
+    int id_Nota,
     String cedulaEstudiante, 
-    String nombreEvaluacion, 
+    int id_Evaluacion, 
     double calificacion
 ) {}

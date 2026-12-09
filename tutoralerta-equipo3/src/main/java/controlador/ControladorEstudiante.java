@@ -1,7 +1,12 @@
 package controlador;
 
-import java.io.File;
-import java.io.PrintWriter;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import lectura.RutasDatos;
 import lectura.FuenteDatos;
 import modelo.Estudiante;
 import java.util.ArrayList;
@@ -21,7 +26,7 @@ public class ControladorEstudiante {
     }
 
     public List<Estudiante> getListaEstudiantes() {
-        return listaEstudiantes;
+        return new ArrayList<>(listaEstudiantes);
     }
 
     public List<Estudiante> ordenPorApellido() {
@@ -101,51 +106,88 @@ public class ControladorEstudiante {
 
     public void agregarEstudiante(Estudiante estudiante) {
         validarDatosEstudiante(
-            estudiante.cedula(),
-            estudiante.nombres(),
-            estudiante.apellidos(),
-            estudiante.correo(),
-            true
+                estudiante.cedula(),
+                estudiante.nombres(),
+                estudiante.apellidos(),
+                estudiante.correo(),
+                true
         );
-        listaEstudiantes.add(new Estudiante(
-            estudiante.cedula().trim(),
-            estudiante.nombres().trim(),
-            estudiante.apellidos().trim(),
-            estudiante.correo().trim()
-        ));
-        guardarEnCsv();
+
+        Estudiante nuevoEstudiante = new Estudiante(
+                estudiante.cedula().trim(),
+                estudiante.nombres().trim(),
+                estudiante.apellidos().trim(),
+                estudiante.correo().trim()
+        );
+
+        listaEstudiantes.add(nuevoEstudiante);
+
+        try {
+            guardarEnCsv();
+        } catch (RuntimeException ex) {
+            listaEstudiantes.remove(nuevoEstudiante);
+            throw ex;
+        }
     }
 
-    public boolean actualizarEstudiante(String cedula, String nuevoNombre, String nuevoApellido, String nuevoCorreo) {
+    public boolean actualizarEstudiante(String cedula, String nuevoNombre,
+            String nuevoApellido, String nuevoCorreo) {
         validarDatosEstudiante(cedula, nuevoNombre, nuevoApellido, nuevoCorreo, false);
         for (int i = 0; i < listaEstudiantes.size(); i++) {
             Estudiante e = listaEstudiantes.get(i);
             if (e.cedula().equals(cedula.trim())) {
-                listaEstudiantes.set(i, new Estudiante(
-                    cedula.trim(),
-                    nuevoNombre.trim(),
-                    nuevoApellido.trim(),
-                    nuevoCorreo.trim()
-                ));
-                guardarEnCsv();
+                Estudiante actualizado = new Estudiante(
+                        cedula.trim(),
+                        nuevoNombre.trim(),
+                        nuevoApellido.trim(),
+                        nuevoCorreo.trim()
+                );
+                listaEstudiantes.set(i, actualizado);
+                try {
+                    guardarEnCsv();
+                } catch (RuntimeException ex) {
+                    listaEstudiantes.set(i, e);
+                    throw ex;
+                }
                 return true;
             }
         }
+
         return false;
     }
-
-    public void guardarEnCsv() {
-        String rutaArchivo = "estudiantes.csv";
-        try (PrintWriter pw = new PrintWriter(new File(rutaArchivo))) {
-            pw.println("cedula;nombres;apellidos;correo");
-            for (Estudiante e : listaEstudiantes) {
-                pw.println(e.cedula() + ";" + e.nombres() + ";" + e.apellidos() + ";" + e.correo());
+    
+        public void guardarEnCsv() {
+        Path archivo = RutasDatos.obtenerArchivoEstudiantes();
+        try {
+            Path temporal = Files.createTempFile(
+                    archivo.getParent(),
+                    "estudiantes_", ".tmp");
+            try {
+                try (BufferedWriter bw = Files.newBufferedWriter(
+                        temporal, StandardCharsets.UTF_8)) {
+                    bw.write('\uFEFF');
+                    bw.write("cedula;nombres;apellidos;correo");
+                    bw.newLine();
+                    for (Estudiante e : listaEstudiantes) {
+                        bw.write(e.cedula() + ";"
+                                + e.nombres() + ";"
+                                + e.apellidos() + ";"
+                                + e.correo());
+                        bw.newLine();
+                    }
+                }
+                Files.move(temporal, archivo,
+                        StandardCopyOption.REPLACE_EXISTING);
+            } finally {
+                Files.deleteIfExists(temporal);
             }
-        } catch (Exception ex) {
-            javax.swing.JOptionPane.showMessageDialog(null, "Error al guardar en el archivo CSV: " + ex.getMessage());
+
+        } catch (IOException ex) {
+            throw new IllegalStateException(
+                    "Error al guardar en el archivo CSV: "+ ex.getMessage(), ex);
         }
     }
-
+        
     public boolean esCedulaValida(String cedula) {
         if (cedula == null) {
             return false;
