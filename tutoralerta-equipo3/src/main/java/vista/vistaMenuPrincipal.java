@@ -66,7 +66,7 @@ public class vistaMenuPrincipal extends javax.swing.JFrame {
         });
     }
  
-    private void construirInterfaz(){
+    private void construirInterfaz() {
         setTitle("TutorAlerta - Menú Principal");
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setResizable(false);
@@ -75,7 +75,7 @@ public class vistaMenuPrincipal extends javax.swing.JFrame {
         getContentPane().setLayout(new BorderLayout());
 
         JPanel panelFondo = new JPanel(new BorderLayout(0, 20));
-        panelFondo.setBackground(new Color(245, 247, 250));
+        panelFondo.setBackground(PaletaColores.FONDO_SUAVE);
         panelFondo.setBorder(BorderFactory.createEmptyBorder(30, 45, 30, 45));
 
         JPanel panelEncabezado = new JPanel(new GridLayout(3, 1, 0, 5));
@@ -83,30 +83,33 @@ public class vistaMenuPrincipal extends javax.swing.JFrame {
 
         JLabel lblTitulo = new JLabel("TutorAlerta", SwingConstants.CENTER);
         lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 28));
-        lblTitulo.setForeground(new Color(30, 64, 175));
+        lblTitulo.setForeground(PaletaColores.YALE_BLUE);
 
         JLabel lblSubtitulo = new JLabel("Alerta Temprana de Riesgo Académico", SwingConstants.CENTER);
-        lblSubtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        lblSubtitulo.setForeground(new Color(100, 116, 139));
+        lblSubtitulo.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        lblSubtitulo.setForeground(PaletaColores.CHARCOAL_BROWN);
 
         JLabel lblInstruccion = new JLabel("Seleccione una opción:", SwingConstants.CENTER);
         lblInstruccion.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        lblInstruccion.setForeground(new Color(71, 85, 105));
+        lblInstruccion.setForeground(PaletaColores.TEXTO_SUBTIL);
 
         panelEncabezado.add(lblTitulo);
         panelEncabezado.add(lblSubtitulo);
         panelEncabezado.add(lblInstruccion);
-        
+
         JPanel panelBotones = new JPanel(new GridLayout(4, 1, 0, 12));
         panelBotones.setOpaque(false);
-        
-        btnEstudiantes = crearBoton("Registrar Estudiantes", new Color(37, 99, 235));
+
+        btnEstudiantes = crearBoton("Registrar Estudiantes", PaletaColores.BALTIC_BLUE, PaletaColores.TEXTO_CLARO);
         btnEstudiantes.setToolTipText("Administrar la nómina: registrar nuevos estudiantes o editar sus datos");
-        btnAsistencia = crearBoton("Tomar Asistencia", new Color(13, 148, 136));
+
+        btnAsistencia = crearBoton("Tomar Asistencia", PaletaColores.YALE_BLUE, PaletaColores.TEXTO_CLARO);
         btnAsistencia.setToolTipText("Gestionar la asistencia diaria del curso por fecha");
-        btnNotas = crearBoton("Registrar Notas", new Color(79, 70, 229));
+
+        btnNotas = crearBoton("Registrar Notas", PaletaColores.PALE_OAK, PaletaColores.CHARCOAL_BROWN);
         btnNotas.setToolTipText("Crear evaluaciones e ingresar o actualizar calificaciones");
-        btnSalir = crearBoton("Salir", new Color(225, 29, 72));
+
+        btnSalir = crearBoton("Salir", PaletaColores.CHARCOAL_BROWN, PaletaColores.ALMOND_SILK);
         btnSalir.setToolTipText("Cerrar la aplicación TutorAlerta");
 
         panelBotones.add(btnEstudiantes);
@@ -116,7 +119,7 @@ public class vistaMenuPrincipal extends javax.swing.JFrame {
 
         JLabel lblPie = new JLabel("Pase el cursor sobre cada botón para ver detalles", SwingConstants.CENTER);
         lblPie.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        lblPie.setForeground(new Color(71, 85, 105));
+        lblPie.setForeground(PaletaColores.CHARCOAL_BROWN);
 
         panelFondo.add(panelEncabezado, BorderLayout.NORTH);
         panelFondo.add(panelBotones, BorderLayout.CENTER);
@@ -127,12 +130,15 @@ public class vistaMenuPrincipal extends javax.swing.JFrame {
         setSize(450, 475);
         setLocationRelativeTo(null);
     }
-    private JButton crearBoton(String texto, Color colorFondo) {
+
+    private JButton crearBoton(String texto, Color colorFondo, Color colorTexto) {
         JButton boton = new JButton(texto);
         boton.setFont(new Font("Segoe UI", Font.BOLD, 15));
         boton.setBackground(colorFondo);
-        boton.setForeground(Color.WHITE);
+        boton.setForeground(colorTexto);
         boton.setFocusPainted(false);
+        boton.setContentAreaFilled(false); // <-- Quita el brillo de Nimbus
+        boton.setOpaque(true);
         boton.setCursor(new Cursor(Cursor.HAND_CURSOR));
         return boton;
     }

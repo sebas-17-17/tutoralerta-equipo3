@@ -30,6 +30,7 @@ public class vistaRegistroAsistencia extends javax.swing.JFrame {
         this.controlador = controlador;
         this.controladorSesion = new ControladorSesion(controlador);
         initComponents();
+        aplicarPaleta();
         btnMarcarTodos.setEnabled(false);
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
@@ -89,20 +90,35 @@ public class vistaRegistroAsistencia extends javax.swing.JFrame {
     }
    
 
-    private void configurarEstiloTabla() {
-        tblAsistencia.setFillsViewportHeight(true);
-        tblAsistencia.setRowHeight(26);
-        tblAsistencia.getTableHeader().setBackground(new Color(30, 41, 59));
-        tblAsistencia.getTableHeader().setForeground(Color.WHITE);
-        tblAsistencia.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
+    private void aplicarPaleta() {
+        getContentPane().setBackground(PaletaColores.FONDO_SUAVE);
+
+        // Títulos y etiquetas
+        jLabel1.setForeground(PaletaColores.YALE_BLUE);
+        jLabel2.setForeground(PaletaColores.CHARCOAL_BROWN);
+
+        // Campo de fecha
+        txtFecha.setBackground(Color.WHITE);
+        txtFecha.setForeground(PaletaColores.CHARCOAL_BROWN);
+        jScrollPane2.setBorder(javax.swing.BorderFactory.createLineBorder(PaletaColores.PALE_OAK, 1));
+
+        // Botones
+        PaletaColores.estilizarBotonSecundario(btnCargarEstudiantes);
+        PaletaColores.estilizarBotonPrimario(btnGuardarAsistencia);
+        PaletaColores.estilizarBotonAuxiliar(btnMarcarTodos);
+        PaletaColores.estilizarBotonSalir(btnVolver);
     }
-    private void configurarGuia(){
-        javax.swing.JLabel lblGuia = new javax.swing.JLabel("  Indique la fecha y presione Cargar Lista para desplegar el curso; luego marque Presente/Ausente y presione Guardar Asistencia.");
-        lblGuia.setFont(new Font("Segoe UI", Font.ITALIC, 12));
-        lblGuia.setForeground(new Color(30, 64, 175));
-        lblGuia.setOpaque(true);
-        lblGuia.setBackground(new Color(241, 245, 249));
-        lblGuia.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 12, 8, 12));
+
+    private void configurarEstiloTabla() {
+        PaletaColores.estilizarTabla(tblAsistencia);
+    }
+
+    private void configurarGuia() {
+        javax.swing.JLabel lblGuia = new javax.swing.JLabel(
+            "<html>Indique la fecha y presione <b>Cargar Lista</b>; luego marque Presente/Ausente y presione <b>Guardar Asistencia</b>.</html>"
+        );
+        PaletaColores.estilizarBarraGuia(lblGuia);
+        lblGuia.setPreferredSize(new java.awt.Dimension(555, 45)); 
 
         txtFecha.setToolTipText("Ingrese o verifique la fecha de la sesión en formato AAAA-MM-DD");
         btnCargarEstudiantes.setToolTipText("Carga la lista de estudiantes o recupera la asistencia guardada de esa fecha");
@@ -111,13 +127,19 @@ public class vistaRegistroAsistencia extends javax.swing.JFrame {
         btnVolver.setToolTipText("Cierra esta ventana y regresa al menú principal");
 
         java.awt.Container anterior = getContentPane();
+        anterior.setBackground(PaletaColores.FONDO_SUAVE);
+        anterior.setPreferredSize(new java.awt.Dimension(555, 405)); 
+
         javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.BorderLayout());
+        panel.setBackground(PaletaColores.FONDO_SUAVE);
         panel.add(lblGuia, java.awt.BorderLayout.NORTH);
         panel.add(anterior, java.awt.BorderLayout.CENTER);
+        
         setContentPane(panel);
         pack();
         setLocationRelativeTo(null);
     }
+    
     public void cargarEstudiantesEnTabla() {
     boolean hayFilasCargadas = false;
 

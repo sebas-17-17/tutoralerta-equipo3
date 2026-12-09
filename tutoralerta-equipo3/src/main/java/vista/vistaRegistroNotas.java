@@ -27,34 +27,61 @@ public class vistaRegistroNotas extends javax.swing.JFrame {
         this.controlador = controlador;
         this.controladorNota = new ControladorNota(controlador);
         initComponents();
+        aplicarPaleta();
+
         jTextField1.setText(LocalDate.now().toString());
         jTextField1.setEditable(true);
         setResizable(false);
-        setLocationRelativeTo(null);
-        getContentPane().setBackground(java.awt.Color.WHITE);
-        tblNotas.setRowHeight(26);
-        tblNotas.getTableHeader().setBackground(new java.awt.Color(30, 41, 59));
-        tblNotas.getTableHeader().setForeground(java.awt.Color.WHITE);
-        tblNotas.getTableHeader().setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 13));
+
         configurarGuia();
+        PaletaColores.estilizarTabla(tblNotas);
+        tblNotas.getTableHeader().resizeAndRepaint(); 
     }
-    private void configurarGuia(){
-        javax.swing.JLabel lblGuia = new javax.swing.JLabel("  Escriba la evaluación y fecha, presione Cargar Lista, digite las notas (0 a 20) en la tabla y presione Guardar Notas.");
-        lblGuia.setFont(new java.awt.Font("Segoe UI", java.awt.Font.ITALIC, 12));
-        lblGuia.setForeground(new java.awt.Color(30, 64, 175));
-        lblGuia.setOpaque(true);
-        lblGuia.setBackground(new java.awt.Color(241, 245, 249));
-        lblGuia.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 12, 8, 12));
+    
+    private void aplicarPaleta() {
+        getContentPane().setBackground(PaletaColores.FONDO_SUAVE);
+
+        // Título y etiquetas
+        jLabel1.setForeground(PaletaColores.YALE_BLUE);
+        txtNombreEvaluacion.setForeground(PaletaColores.CHARCOAL_BROWN);
+        txtFecha.setForeground(PaletaColores.CHARCOAL_BROWN);
+
+        // Campos de texto (Evaluación y Fecha)
+        javax.swing.border.Border bordeCampo = javax.swing.BorderFactory.createCompoundBorder(
+            javax.swing.BorderFactory.createLineBorder(PaletaColores.PALE_OAK, 1),
+            javax.swing.BorderFactory.createEmptyBorder(3, 6, 3, 6)
+        );
+        jTextField1.setBorder(bordeCampo);
+        jTextField2.setBorder(bordeCampo);
+
+        // Botones (planos y con la jerarquía de la paleta)
+        PaletaColores.estilizarBotonSecundario(btnCargarLista); // Yale Blue
+        PaletaColores.estilizarBotonPrimario(btnGuardarNotas);  // Baltic Blue
+        PaletaColores.estilizarBotonSalir(btnVolver);          // Charcoal Brown + Almond Silk
+    }
+
+    private void configurarGuia() {
+        javax.swing.JLabel lblGuia = new javax.swing.JLabel(
+            "<html>Escriba la evaluación y fecha, presione <b>Cargar Lista</b>, digite las notas (0 a 20) en la tabla y presione <b>Guardar Notas</b>.</html>"
+        );
+        PaletaColores.estilizarBarraGuia(lblGuia);
+        lblGuia.setPreferredSize(new java.awt.Dimension(550, 46));
 
         jTextField2.setToolTipText("Escriba el nombre de la evaluación (ej. Taller 1, Examen Parcial)");
         jTextField1.setToolTipText("Ingrese la fecha de la evaluación en formato AAAA-MM-DD");
         btnCargarLista.setToolTipText("Carga los estudiantes para ingresar o editar notas de esta evaluación");
+        btnGuardarNotas.setToolTipText("Valida y guarda las calificaciones ingresadas en el archivo CSV");
         btnVolver.setToolTipText("Cierra esta ventana y regresa al menú principal");
 
         java.awt.Container anterior = getContentPane();
+        anterior.setBackground(PaletaColores.FONDO_SUAVE);
+        anterior.setPreferredSize(new java.awt.Dimension(550, 468)); 
+
         javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.BorderLayout());
+        panel.setBackground(PaletaColores.FONDO_SUAVE);
         panel.add(lblGuia, java.awt.BorderLayout.NORTH);
         panel.add(anterior, java.awt.BorderLayout.CENTER);
+
         setContentPane(panel);
         pack();
         setLocationRelativeTo(null);

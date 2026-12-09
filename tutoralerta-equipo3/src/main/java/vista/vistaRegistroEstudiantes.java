@@ -37,6 +37,7 @@ public class vistaRegistroEstudiantes extends javax.swing.JFrame {
     public vistaRegistroEstudiantes(ControladorEstudiante controlador) {
         this.controlador = controlador;
         initComponents();
+        aplicarPaleta();
         btnEditar.setEnabled(false);
         
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
@@ -52,20 +53,67 @@ public class vistaRegistroEstudiantes extends javax.swing.JFrame {
     if (!e.getValueIsAdjusting()) {
         btnEditar.setEnabled(tblEstudiantes.getSelectedRow() != -1);
     }
-});
-        tblEstudiantes.getTableHeader().setDefaultRenderer(new javax.swing.table.DefaultTableCellRenderer() {
-            @Override
-            public java.awt.Component getTableCellRendererComponent(javax.swing.JTable t, Object v, boolean s, boolean f, int r, int c) {
-                javax.swing.JLabel l = (javax.swing.JLabel) super.getTableCellRendererComponent(t, v, s, f, r, c);
-                l.setBackground(new java.awt.Color(30, 41, 59));
-                l.setForeground(java.awt.Color.WHITE);
-                l.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 13));
-                l.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-                return l;
-            }
+        
         });
         configurarGuia();
+        PaletaColores.estilizarTabla(tblEstudiantes);
         actualizarTabla();
+    }
+    
+    private void aplicarPaleta() {
+        getContentPane().setBackground(PaletaColores.FONDO_SUAVE);
+
+        // Título y etiquetas de campos
+        jLabel3.setForeground(PaletaColores.YALE_BLUE);
+        jLabel1.setForeground(PaletaColores.CHARCOAL_BROWN);
+        jLabel2.setForeground(PaletaColores.CHARCOAL_BROWN);
+        jLabel4.setForeground(PaletaColores.CHARCOAL_BROWN);
+        jLabel5.setForeground(PaletaColores.CHARCOAL_BROWN);
+
+        // Bordes de los campos de texto
+        javax.swing.border.Border bordeCampo = javax.swing.BorderFactory.createCompoundBorder(
+            javax.swing.BorderFactory.createLineBorder(PaletaColores.PALE_OAK, 1),
+            javax.swing.BorderFactory.createEmptyBorder(3, 6, 3, 6)
+        );
+        txtCedula.setBorder(bordeCampo);
+        txtNombres.setBorder(bordeCampo);
+        txtApellidos.setBorder(bordeCampo);
+        txtCorreo.setBorder(bordeCampo);
+
+        // Botones (sin brillo plástico y con jerarquía de color)
+        PaletaColores.estilizarBotonPrimario(btnGuardar);
+        PaletaColores.estilizarBotonSecundario(btnEditar);
+        PaletaColores.estilizarBotonAuxiliar(btnLimpiar);
+        PaletaColores.estilizarBotonSalir(btnVolver);
+    }
+
+    private void configurarGuia() {
+        javax.swing.JLabel lblGuia = new javax.swing.JLabel(
+            "<html>Para registrar: complete todos los campos y presione <b>Guardar</b>. &nbsp;|&nbsp; Para editar: seleccione una fila de la tabla, modifique los datos y presione <b>Editar</b>.</html>"
+        );
+        PaletaColores.estilizarBarraGuia(lblGuia);
+        lblGuia.setPreferredSize(new java.awt.Dimension(945, 36));
+
+        txtCedula.setToolTipText("Ingrese los 10 dígitos numéricos de la cédula (no se puede modificar al editar)");
+        txtNombres.setToolTipText("Ingrese los nombres completos del estudiante");
+        txtApellidos.setToolTipText("Ingrese los apellidos completos del estudiante");
+        txtCorreo.setToolTipText("Ingrese un correo válido con @ y dominio (ej. nombre@epn.edu.ec)");
+        btnEditar.setToolTipText("Actualiza los datos del estudiante seleccionado en la tabla");
+        btnLimpiar.setToolTipText("Limpia el formulario y habilita el ingreso de un nuevo registro");
+        btnVolver.setToolTipText("Cierra esta ventana y regresa al menú principal");
+
+        java.awt.Container anterior = getContentPane();
+        anterior.setBackground(PaletaColores.FONDO_SUAVE);
+        anterior.setPreferredSize(new java.awt.Dimension(945, 355));
+
+        javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.BorderLayout());
+        panel.setBackground(PaletaColores.FONDO_SUAVE);
+        panel.add(lblGuia, java.awt.BorderLayout.NORTH);
+        panel.add(anterior, java.awt.BorderLayout.CENTER);
+
+        setContentPane(panel);
+        pack();
+        setLocationRelativeTo(null);
     }
 
     /**
@@ -452,7 +500,7 @@ public class vistaRegistroEstudiantes extends javax.swing.JFrame {
             txtApellidos.setText(tblEstudiantes.getValueAt(filaSeleccionada, 2).toString());
             txtCorreo.setText(tblEstudiantes.getValueAt(filaSeleccionada, 3).toString());
             txtCedula.setEditable(false);
-            txtCedula.setBackground(new java.awt.Color(226, 232, 240));
+            txtCedula.setBackground(PaletaColores.ALMOND_SILK);
         }
     }//GEN-LAST:event_tblEstudiantesMouseClicked
 
@@ -516,30 +564,7 @@ public class vistaRegistroEstudiantes extends javax.swing.JFrame {
         tblEstudiantes.clearSelection();
         txtCedula.requestFocus();
     }
-    private void configurarGuia(){
-        javax.swing.JLabel lblGuia = new javax.swing.JLabel("  Para registrar: complete todos los campos y presione Guardar.   |   Para editar: seleccione una fila de la tabla, modifique los datos y presione Editar.");
-        lblGuia.setFont(new java.awt.Font("Segoe UI", java.awt.Font.ITALIC, 12));
-        lblGuia.setForeground(new java.awt.Color(30, 64, 175));
-        lblGuia.setOpaque(true);
-        lblGuia.setBackground(new java.awt.Color(241, 245, 249));
-        lblGuia.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 12, 8, 12));
-
-        txtCedula.setToolTipText("Ingrese los 10 dígitos numéricos de la cédula (no se puede modificar al editar)");
-        txtNombres.setToolTipText("Ingrese los nombres completos del estudiante");
-        txtApellidos.setToolTipText("Ingrese los apellidos completos del estudiante");
-        txtCorreo.setToolTipText("Ingrese un correo válido con @ y dominio (ej. nombre@epn.edu.ec)");
-        btnEditar.setToolTipText("Actualiza los datos del estudiante seleccionado en la tabla");
-        btnLimpiar.setToolTipText("Limpia el formulario y habilita el ingreso de un nuevo registro");
-        btnVolver.setToolTipText("Cierra esta ventana y regresa al menú principal");
-
-        java.awt.Container anterior = getContentPane();
-        javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.BorderLayout());
-        panel.add(lblGuia, java.awt.BorderLayout.NORTH);
-        panel.add(anterior, java.awt.BorderLayout.CENTER);
-        setContentPane(panel);
-        pack();
-        setLocationRelativeTo(null);
-    }
+    
     /**
      * @param args the command line arguments
      */

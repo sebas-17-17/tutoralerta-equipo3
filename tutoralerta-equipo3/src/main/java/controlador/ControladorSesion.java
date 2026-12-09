@@ -90,8 +90,8 @@ public class ControladorSesion {
             filas.add(new Object[]{
                 est.cedula(),
                 est.apellidos() + " " + est.nombres(),
-                true,
                 false,
+                true,
                 ""
             });
         }
@@ -105,6 +105,8 @@ public class ControladorSesion {
             filaEstudiante[4] = "";
         }
     }
+    
+    
 
     public void validarFilasAsistencia(List<Object[]> datosTabla) {
         if (datosTabla == null || datosTabla.isEmpty()) {
