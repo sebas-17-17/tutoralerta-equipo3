@@ -3,13 +3,11 @@ package vista;
 import controlador.ControladorEstudiante;
 import controlador.ControladorSesion;
 import java.awt.Color;
-import java.awt.Font;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
-import modelo.Estudiante;
 
 public class vistaRegistroAsistencia extends javax.swing.JFrame {
     
@@ -31,7 +29,6 @@ public class vistaRegistroAsistencia extends javax.swing.JFrame {
         this.controladorSesion = new ControladorSesion(controlador);
         initComponents();
         aplicarPaleta();
-        btnMarcarTodos.setEnabled(false);
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setResizable(false);
@@ -64,7 +61,6 @@ public class vistaRegistroAsistencia extends javax.swing.JFrame {
         }
         DefaultTableModel modeloTabla = (DefaultTableModel) tblAsistencia.getModel();
         modeloTabla.setRowCount(0);
-        btnMarcarTodos.setEnabled(false);
     }
 
     private void aplicarPaleta() {
@@ -82,7 +78,6 @@ public class vistaRegistroAsistencia extends javax.swing.JFrame {
         // Botones
         PaletaColores.estilizarBotonSecundario(btnCargarEstudiantes);
         PaletaColores.estilizarBotonPrimario(btnGuardarAsistencia);
-        PaletaColores.estilizarBotonAuxiliar(btnMarcarTodos);
         PaletaColores.estilizarBotonSalir(btnVolver);
     }
 
@@ -117,48 +112,42 @@ public class vistaRegistroAsistencia extends javax.swing.JFrame {
     }
     
     public void cargarEstudiantesEnTabla() {
-    boolean hayFilasCargadas = false;
+        try {
+            String fechaTexto = txtFecha.getText();
+            boolean yaExisteSesion = controladorSesion.existeSesionFecha(fechaTexto);
+            if (yaExisteSesion) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Advertencia: Ya existe una sesión de asistencia registrada para la fecha " + fechaTexto + ".\nSe cargarán los datos guardados de ese archivo.",
+                    "Sesión existente",
+                    JOptionPane.WARNING_MESSAGE
+                );
+            }
 
-    try {
-        String fechaTexto = txtFecha.getText();
-        boolean yaExisteSesion = controladorSesion.existeSesionFecha(fechaTexto);
-        if (yaExisteSesion) {
+            List<Object[]> filas = controladorSesion.cargarListaPresentes(fechaTexto);
+            DefaultTableModel modeloTabla = (DefaultTableModel) tblAsistencia.getModel();
+            modeloTabla.setRowCount(0);
+            for (Object[] fila : filas) {
+                modeloTabla.addRow(fila);
+            }
+
+            if (filas.isEmpty()) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "No hay estudiantes registrados para cargar.",
+                    "Lista vacía",
+                    JOptionPane.INFORMATION_MESSAGE
+                );
+            }
+        } catch (IllegalArgumentException ex) {
             JOptionPane.showMessageDialog(
                 this,
-                "Advertencia: Ya existe una sesión de asistencia registrada para la fecha " + fechaTexto + ".\nSe cargarán los datos guardados de ese archivo.",
-                "Sesión existente",
+                ex.getMessage(),
+                "Fecha inválida",
                 JOptionPane.WARNING_MESSAGE
             );
         }
-
-        List<Object[]> filas = controladorSesion.cargarListaPresentes(fechaTexto);
-        DefaultTableModel modeloTabla = (DefaultTableModel) tblAsistencia.getModel();
-        modeloTabla.setRowCount(0);
-        for (Object[] fila : filas) {
-            modeloTabla.addRow(fila);
-        }
-
-        if (filas.isEmpty()) {
-            JOptionPane.showMessageDialog(
-                this,
-                "No hay estudiantes registrados para cargar.",
-                "Lista vacía",
-                JOptionPane.INFORMATION_MESSAGE
-            );
-        }
-
-        hayFilasCargadas = modeloTabla.getRowCount() > 0;
-    } catch (IllegalArgumentException ex) {
-        JOptionPane.showMessageDialog(
-            this,
-            ex.getMessage(),
-            "Fecha inválida",
-            JOptionPane.WARNING_MESSAGE
-        );
-    } finally {
-        btnMarcarTodos.setEnabled(hayFilasCargadas);
     }
-}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -175,7 +164,6 @@ public class vistaRegistroAsistencia extends javax.swing.JFrame {
         jScrollPane1 = new javax.swing.JScrollPane();
         tblAsistencia = new javax.swing.JTable();
         btnGuardarAsistencia = new javax.swing.JButton();
-        btnMarcarTodos = new javax.swing.JButton();
         btnVolver = new javax.swing.JButton();
         jScrollPane2 = new javax.swing.JScrollPane();
         txtFecha = new javax.swing.JTextPane();
@@ -203,14 +191,14 @@ public class vistaRegistroAsistencia extends javax.swing.JFrame {
 
             },
             new String [] {
-                "Cédula", "Estudiante", "Presente", "Ausente", "Observación"
+                "Cédula", "Estudiante", "Presente"
             }
         ) {
             Class[] types = new Class [] {
-                java.lang.Object.class, java.lang.Object.class, java.lang.Boolean.class, java.lang.Boolean.class, java.lang.Object.class
+                java.lang.Object.class, java.lang.Object.class, java.lang.Boolean.class
             };
             boolean[] canEdit = new boolean [] {
-                false, false, true, true, true
+                false, false, true
             };
 
             public Class getColumnClass(int columnIndex) {
@@ -232,11 +220,6 @@ public class vistaRegistroAsistencia extends javax.swing.JFrame {
         btnGuardarAsistencia.setForeground(new java.awt.Color(255, 255, 255));
         btnGuardarAsistencia.setText("Guardar Asistencia");
         btnGuardarAsistencia.addActionListener(this::btnGuardarAsistenciaActionPerformed);
-
-        btnMarcarTodos.setBackground(new java.awt.Color(102, 102, 102));
-        btnMarcarTodos.setForeground(new java.awt.Color(255, 255, 255));
-        btnMarcarTodos.setText("Marcar Todos");
-        btnMarcarTodos.addActionListener(this::btnMarcarTodosActionPerformed);
 
         btnVolver.setBackground(new java.awt.Color(204, 0, 51));
         btnVolver.setForeground(new java.awt.Color(255, 255, 255));
@@ -264,8 +247,6 @@ public class vistaRegistroAsistencia extends javax.swing.JFrame {
                                 .addGap(18, 18, 18)
                                 .addComponent(btnCargarEstudiantes, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                                .addComponent(btnMarcarTodos)
-                                .addGap(18, 18, 18)
                                 .addComponent(btnGuardarAsistencia)
                                 .addGap(18, 18, 18)
                                 .addComponent(btnVolver))))
@@ -289,7 +270,6 @@ public class vistaRegistroAsistencia extends javax.swing.JFrame {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnGuardarAsistencia, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnMarcarTodos, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnVolver, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(21, 21, 21))
         );
@@ -304,15 +284,6 @@ public class vistaRegistroAsistencia extends javax.swing.JFrame {
     private void btnVolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVolverActionPerformed
         this.dispose();
     }//GEN-LAST:event_btnVolverActionPerformed
-
-    private void btnMarcarTodosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMarcarTodosActionPerformed
-        DefaultTableModel modeloTabla =
-                (DefaultTableModel) tblAsistencia.getModel();
-
-        for (int fila = 0; fila < modeloTabla.getRowCount(); fila++) {
-            modeloTabla.setValueAt(true, fila, 2);
-        }
-    }//GEN-LAST:event_btnMarcarTodosActionPerformed
 
     private void btnGuardarAsistenciaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarAsistenciaActionPerformed
     String fecha = txtFecha.getText().trim();
@@ -412,7 +383,6 @@ public class vistaRegistroAsistencia extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCargarEstudiantes;
     private javax.swing.JButton btnGuardarAsistencia;
-    private javax.swing.JButton btnMarcarTodos;
     private javax.swing.JButton btnVolver;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
