@@ -21,7 +21,7 @@ public class ControladorNota {
 
     private static final double NOTA_MIN = 0.0;
     private static final double NOTA_MAX = 20.0;
-    private static final String CARPETA_NOTAS = "notas"; 
+    private static final String CARPETA_NOTAS = "notas";
     private final ControladorEstudiante controladorEstudiante;
 
     public ControladorNota(ControladorEstudiante controladorEstudiante) {
@@ -39,19 +39,27 @@ public class ControladorNota {
 
     public String validarNombreEvaluacion(String nombreEvaluacion) {
         if (nombreEvaluacion == null || nombreEvaluacion.trim().isEmpty()) {
-            throw new IllegalArgumentException("Escriba el nombre de la evaluación para continuar.");
+            throw new IllegalArgumentException("El campo Evaluación está vacío. Escriba el nombre de la evaluación (ej. Parcial 1, Taller 2).");
         }
-        return nombreEvaluacion.trim();
+        String limpia = nombreEvaluacion.trim();
+        if (limpia.contains(";")) {
+            throw new IllegalArgumentException("El nombre de la evaluación no puede contener el carácter punto y coma (;).");
+        }
+        return limpia;
     }
 
     public LocalDate validarFecha(String textoFecha) {
         if (textoFecha == null || textoFecha.trim().isEmpty()) {
-            throw new IllegalArgumentException("Por favor ingrese una fecha (AAAA-MM-DD).");
+            throw new IllegalArgumentException("El campo Fecha está vacío. Ingrese una fecha en formato AAAA-MM-DD (ej. 2026-12-08).");
+        }
+        String limpia = textoFecha.trim();
+        if (!limpia.matches("\\d{4}-\\d{2}-\\d{2}")) {
+            throw new IllegalArgumentException("Formato de fecha inválido ('" + limpia + "'). Use exactamente AAAA-MM-DD (ej. 2026-12-08).");
         }
         try {
-            return LocalDate.parse(textoFecha.trim());
+            return LocalDate.parse(limpia);
         } catch (DateTimeParseException e) {
-            throw new IllegalArgumentException("Formato de fecha inválido. Use AAAA-MM-DD.");
+            throw new IllegalArgumentException("La fecha '" + limpia + "' no existe en el calendario. Verifique el mes y el día.");
         }
     }
 
@@ -94,25 +102,28 @@ public class ControladorNota {
     public double validarCalificacion(Object valorCelda, String nombreEstudiante) {
         if (valorCelda == null || valorCelda.toString().trim().isEmpty()) {
             throw new IllegalArgumentException(
-                    "La calificación de " + nombreEstudiante + " no puede estar vacía."
+                    "Falta ingresar la calificación de " + nombreEstudiante + ". Complete todas las notas antes de guardar."
             );
         }
 
         String texto = valorCelda.toString().trim().replace(',', '.');
 
-        // Validar que sea número positivo con máximo 2 decimales (sin letras ni negativos)
+        if (texto.startsWith("-")) {
+            throw new IllegalArgumentException(
+                    "La calificación de " + nombreEstudiante + " ('" + texto + "') no puede ser negativa. Ingrese un valor entre 0.00 y 20.00."
+            );
+        }
+
         if (!texto.matches("\\d+(\\.\\d{1,2})?")) {
             throw new IllegalArgumentException(
-                    "Calificación inválida para " + nombreEstudiante + ": '" + texto + "'.\n"
-                    + "Ingrese un número positivo con hasta dos decimales (ej. 8.50)."
+                    "Calificación inválida para " + nombreEstudiante + ": '" + texto + "'. Ingrese solo números con hasta 2 decimales (ej. 15.50)."
             );
         }
 
         double nota = Double.parseDouble(texto);
         if (nota < NOTA_MIN || nota > NOTA_MAX) {
             throw new IllegalArgumentException(
-                    "Calificación fuera de rango para " + nombreEstudiante + ": " + nota + ".\n"
-                    + "Debe estar entre " + NOTA_MIN + " y " + NOTA_MAX + "."
+                    "Calificación fuera de rango para " + nombreEstudiante + " (" + nota + "). La escala permitida es de 0.00 a 20.00."
             );
         }
 
@@ -124,7 +135,7 @@ public class ControladorNota {
         validarFecha(textoFecha);
 
         if (filasTabla == null || filasTabla.isEmpty()) {
-            throw new IllegalArgumentException("Primero cargue la lista de estudiantes.");
+            throw new IllegalArgumentException("No hay estudiantes cargados en la tabla. Presione 'Cargar Lista' antes de guardar.");
         }
 
         List<Nota> notasValidas = new ArrayList<>();
@@ -157,7 +168,7 @@ public class ControladorNota {
         lineas.add(evaluacion.nombre() + ";" + evaluacion.fecha());
 
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(archivo, StandardCharsets.UTF_8))) {
-            bw.write('\uFEFF'); 
+            bw.write('\uFEFF');
             for (String l : lineas) {
                 bw.write(l);
                 bw.newLine();
@@ -167,7 +178,7 @@ public class ControladorNota {
 
     public void guardarNotas(List<Nota> nuevasNotas, String textoFecha) throws IOException {
         if (nuevasNotas == null || nuevasNotas.isEmpty()) {
-            throw new IllegalArgumentException("No hay notas para guardar.");
+            throw new IllegalArgumentException("No hay notas válidas para guardar.");
         }
 
         String nombreEval = validarNombreEvaluacion(nuevasNotas.get(0).nombreEvaluacion());
