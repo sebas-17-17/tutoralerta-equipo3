@@ -384,4 +384,19 @@ public class ControladorNota {
             Files.deleteIfExists(temporal);
         }
     }
+    public double calcularPromedio(List<Double> calificaciones) {
+        if (calificaciones == null || calificaciones.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "La lista de calificaciones no puede estar vacía.");
+        }
+        double suma = 0.0;
+        for (Double cal : calificaciones) {
+            if (cal == null || !Double.isFinite(cal) || cal < NOTA_MIN || cal > NOTA_MAX) {
+                throw new IllegalArgumentException(
+                        "Calificación inválida para calcular promedio: " + cal);
+            }
+            suma += cal;
+        }
+        return Math.round((suma / calificaciones.size()) * 100.0) / 100.0;
+    }
 }

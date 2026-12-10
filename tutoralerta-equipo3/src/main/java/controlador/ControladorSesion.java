@@ -251,4 +251,15 @@ public class ControladorSesion {
                     + e.getMessage(), e);
         }
     }
+    public double calcularPorcentajeAsistencia(int sesionesPresentes, int sesionesRegistradas){
+        if (sesionesRegistradas <= 0) {
+            throw new IllegalArgumentException(
+                    "El total de sesiones registradas debe ser mayor que cero.");
+        }
+        if (sesionesPresentes < 0 || sesionesPresentes > sesionesRegistradas) {
+            throw new IllegalArgumentException(
+                    "Las sesiones presentes deben estar entre 0 y " + sesionesRegistradas + ".");
+        }
+        return (sesionesPresentes * 100.0) / sesionesRegistradas;
+    }
 }
