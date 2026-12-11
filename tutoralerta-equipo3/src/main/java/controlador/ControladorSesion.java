@@ -155,6 +155,19 @@ public class ControladorSesion {
         }
     }
     
+    public String formatearPorcentajeAsistencia(int sesionesPresentes, int sesionesRegistradas) {
+        if (sesionesRegistradas < 0 || sesionesPresentes < 0 || sesionesPresentes > sesionesRegistradas) {
+            throw new IllegalArgumentException(
+                    "Valores de sesiones inválidos: presentes=" + sesionesPresentes
+                    + ", registradas=" + sesionesRegistradas);
+        }
+        if (sesionesRegistradas == 0) {
+            return "Sin datos";
+        }
+        double porcentaje = calcularPorcentajeAsistencia(sesionesPresentes, sesionesRegistradas);
+        return String.format(java.util.Locale.US, "%.1f%%", porcentaje);
+    }
+    
     private int generarIdAsistencia() throws IOException {
         int id_Mayor = 0;
         Set<Integer> identificadores = new HashSet<>();
