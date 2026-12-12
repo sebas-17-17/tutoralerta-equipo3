@@ -399,4 +399,11 @@ public class ControladorNota {
         }
         return Math.round((suma / calificaciones.size()) * 100.0) / 100.0;
     }
+    public String formatearPromedio(List<Double> calificaciones){
+    if(calificaciones == null || calificaciones.isEmpty()){
+        return "Sin notas";
+    }
+    double promedio = calcularPromedio(calificaciones);
+    return String.valueOf(promedio);
+    }
 }
