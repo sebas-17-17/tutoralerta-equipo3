@@ -1,0 +1,21 @@
+
+package controlador;
+
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class ControladorRiesgoTest {
+    
+    @Test
+    public void RiesgoAltoPorAsistenciaMenor() {
+        ControladorRiesgo controlador = new ControladorRiesgo();
+
+        double porcentajeAsistencia = 65.0;
+        double promedio = 18.0;
+
+        String resultado = controlador.clasificarRiesgo(
+                porcentajeAsistencia, promedio);
+
+        assertEquals("Alto", resultado);
+    }
+}
