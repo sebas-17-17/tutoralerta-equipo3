@@ -33,5 +33,14 @@ public class ControladorRiesgoTest {
         assertEquals("Alto", resultado);
     }
     
+    @Test
+    public void RiesgoMedioPorAsistenciaMenor(){
+        ControladorRiesgo controlador = new ControladorRiesgo();
+        double porcentajeAsistencia = 75.0;
+        double promedio = 18.0;
+        
+        String resultado = controlador.clasificarRiesgo(porcentajeAsistencia, promedio);
+        assertEquals("Medio", resultado);
+    }
     
 }
