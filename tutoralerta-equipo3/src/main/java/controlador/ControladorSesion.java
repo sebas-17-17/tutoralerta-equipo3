@@ -19,6 +19,7 @@ import java.util.stream.Stream;
 import lectura.LectoresCsv.LectorAsistenciasCsv;
 import modelo.Asistencia;
 import modelo.Estudiante;
+import java.util.Comparator;
 
 public class ControladorSesion {
     private final ControladorEstudiante controladorEstudiante;
@@ -274,5 +275,13 @@ public class ControladorSesion {
                     "Las sesiones presentes deben estar entre 0 y " + sesionesRegistradas + ".");
         }
         return (sesionesPresentes * 100.0) / sesionesRegistradas;
+    }
+    public List<LocalDate> ordenarFechasInasistenciaDesc(List<LocalDate> fechasInasistencia) {
+    if (fechasInasistencia == null || fechasInasistencia.isEmpty()) {
+        return List.of();
+    }
+    List<LocalDate> ordenadas = new ArrayList<>(fechasInasistencia);
+    ordenadas.sort(Comparator.reverseOrder());
+    return List.copyOf(ordenadas);
     }
 }

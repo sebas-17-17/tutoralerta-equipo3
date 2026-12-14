@@ -406,4 +406,10 @@ public class ControladorNota {
     double promedio = calcularPromedio(calificaciones);
     return String.valueOf(promedio);
     }
+    public List<Double> obtenerDetalleNotas(List<Double> calificaciones) {
+    if (calificaciones == null) {
+        return List.of();
+    }
+    return List.copyOf(calificaciones);
+    }
 }
