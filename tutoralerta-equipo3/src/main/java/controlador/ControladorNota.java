@@ -399,13 +399,15 @@ public class ControladorNota {
         }
         return Math.round((suma / calificaciones.size()) * 100.0) / 100.0;
     }
-    public String formatearPromedio(List<Double> calificaciones){
-    if(calificaciones == null || calificaciones.isEmpty()){
-        return "Sin notas";
+    
+    public String formatearPromedio(List<Double> calificaciones) {
+        if (calificaciones == null || calificaciones.isEmpty()) {
+            return "Sin notas";
+        }
+        double promedio = calcularPromedio(calificaciones);
+        return String.format(java.util.Locale.US, "%.2f", promedio).replace('.', ',');
     }
-    double promedio = calcularPromedio(calificaciones);
-    return String.valueOf(promedio);
-    }
+    
     public List<Double> obtenerDetalleNotas(List<Double> calificaciones) {
     if (calificaciones == null) {
         return List.of();

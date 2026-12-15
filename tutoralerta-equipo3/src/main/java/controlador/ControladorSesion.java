@@ -166,7 +166,8 @@ public class ControladorSesion {
             return "Sin datos";
         }
         double porcentaje = calcularPorcentajeAsistencia(sesionesPresentes, sesionesRegistradas);
-        return String.format(java.util.Locale.US, "%.1f%%", porcentaje);
+        String formateado = String.format(java.util.Locale.US, "%.1f", porcentaje).replace('.', ',');
+        return formateado + " %";
     }
     
     private int generarIdAsistencia() throws IOException {
