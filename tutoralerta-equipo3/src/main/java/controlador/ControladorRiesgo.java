@@ -9,7 +9,7 @@ public class ControladorRiesgo {
         if (porcentajeAsistencia < Asistencia_Minima || promedio < Promedio_Minimo) {
             return "Alto";
         }
-        if (porcentajeAsistencia < Asistencia_Media) {
+        if (porcentajeAsistencia < Asistencia_Media || promedio < 16.0) {
             return "Medio";
         }
         return "Bajo";
