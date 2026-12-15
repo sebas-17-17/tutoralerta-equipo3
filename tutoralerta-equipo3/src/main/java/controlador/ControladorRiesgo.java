@@ -1,17 +1,23 @@
 package controlador;
 
 public class ControladorRiesgo {
+
     private static final double Asistencia_Minima = 70.0;
     private static final double Promedio_Minimo = 14.0;
     private static final double Asistencia_Media = 80.0;
+    private static final double Promedio_Medio = 16.0;
+
+    private static final String RIESGO_ALTO = "Alto";
+    private static final String RIESGO_MEDIO = "Medio";
+    private static final String RIESGO_BAJO = "Bajo";
 
     public String clasificarRiesgo(double porcentajeAsistencia, double promedio) {
         if (porcentajeAsistencia < Asistencia_Minima || promedio < Promedio_Minimo) {
-            return "Alto";
+            return RIESGO_ALTO;
         }
-        if (porcentajeAsistencia < Asistencia_Media || promedio < 16.0) {
-            return "Medio";
+        if (porcentajeAsistencia < Asistencia_Media || promedio < Promedio_Medio) {
+            return RIESGO_MEDIO;
         }
-        return "Bajo";
+        return RIESGO_BAJO;
     }
 }
