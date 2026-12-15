@@ -24,7 +24,7 @@ class HuB4Cp05Test {
         List<Double> notasDetalle = ctrlNota.obtenerDetalleNotas(notasEntrada);
         List<LocalDate> faltasOrdenadas = ctrlSesion.ordenarFechasInasistenciaDesc(fechasEntrada);
 
-        assertEquals("50.0%", asistencia);
+        assertEquals("50,0 %", asistencia);
         assertEquals(List.of(12.0, 18.0, 15.0), notasDetalle);
         assertEquals(
                 List.of(

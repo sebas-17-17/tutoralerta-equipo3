@@ -18,7 +18,7 @@ class HuB4Cp03Test {
         String promedioTexto = ctrlNota.formatearPromedio(List.of());
 
         assertTrue(fechasInasistencia.isEmpty());
-        assertEquals("100.0%", asistencia);
+        assertEquals("100,0 %", asistencia);
         assertEquals("Sin notas", promedioTexto);
     }
 }
