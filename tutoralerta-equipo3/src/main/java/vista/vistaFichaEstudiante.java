@@ -18,11 +18,32 @@ import javax.swing.JTable;
 import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
+import controlador.ControladorEstudiante;
+import controlador.ControladorEvaluacion;
+import controlador.ControladorNota;
+import controlador.ControladorSesion;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+import javax.swing.JOptionPane;
+import lectura.LectoresCsv.LectorEstudiantesCsv;
+import lectura.RutasDatos;
+import modelo.Asistencia;
+import modelo.Estudiante;
+import modelo.Evaluacion;
+import modelo.Nota;
 
 public class vistaFichaEstudiante extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(vistaFichaEstudiante.class.getName());
-
+    private final ControladorEstudiante controladorEstudiante;
+    private final ControladorSesion controladorSesion;
+    private final ControladorNota controladorNota;
+    private final List<Estudiante> estudiantesCargados = new ArrayList<>();
     private JComboBox<String> cmbEstudiante;
     private JButton btnConsultar;
     private JButton btnLimpiar;
@@ -40,8 +61,19 @@ public class vistaFichaEstudiante extends javax.swing.JFrame {
     private JList<String> listaInasistencias;
 
     public vistaFichaEstudiante() {
+        this(new ControladorEstudiante());
+    }
+
+    public vistaFichaEstudiante(ControladorEstudiante controladorEstudiante) {
+        this.controladorEstudiante = controladorEstudiante != null
+                ? controladorEstudiante
+                : new ControladorEstudiante();
+        this.controladorSesion = new ControladorSesion(this.controladorEstudiante);
+        this.controladorNota = new ControladorNota(this.controladorEstudiante);
         initComponents();
         inicializarInterfaz();
+        cargarEstudiantesEnCombo();
+        configurarEventosFicha();
     }
 
     private void inicializarInterfaz() {
@@ -194,7 +226,172 @@ public class vistaFichaEstudiante extends javax.swing.JFrame {
         revalidate();
         repaint();
     }
+    private void cargarEstudiantesEnCombo() {
+        try {
+            if (controladorEstudiante.getListaEstudiantes().isEmpty()) {
+                Path archivoEstudiantes = RutasDatos.obtenerArchivoEstudiantes();
+                if (Files.isRegularFile(archivoEstudiantes)) {
+                    controladorEstudiante.cargarDatosIniciales(new LectorEstudiantesCsv(archivoEstudiantes));
+                }
+            }
+        } catch (RuntimeException ex) {
+            lblEstadoAyuda.setText("Aviso al cargar estudiantes: " + ex.getMessage());
+        }
 
+        estudiantesCargados.clear();
+        estudiantesCargados.addAll(controladorEstudiante.ordenPorApellido());
+
+        cmbEstudiante.removeAllItems();
+        if (estudiantesCargados.isEmpty()) {
+            cmbEstudiante.setEnabled(false);
+            btnConsultar.setEnabled(false);
+            btnLimpiar.setEnabled(false);
+            lblEstadoAyuda.setText("No hay estudiantes registrados para consultar.");
+            return;
+        }
+
+        for (Estudiante est : estudiantesCargados) {
+            cmbEstudiante.addItem(est.apellidos() + " " + est.nombres() + " (" + est.cedula() + ")");
+        }
+        cmbEstudiante.setSelectedIndex(0);
+        cmbEstudiante.setEnabled(true);
+        btnConsultar.setEnabled(true);
+        btnLimpiar.setEnabled(true);
+        lblEstadoAyuda.setText(
+                "Seleccione un estudiante y presione Consultar para ver asistencia, promedio, notas y faltas.");
+    }
+    private void configurarEventosFicha() {
+        btnConsultar.addActionListener(e -> consultarFichaEstudiante());
+        btnLimpiar.addActionListener(e -> limpiarFicha());
+        btnVolver.addActionListener(e -> dispose());
+    }
+    private void consultarFichaEstudiante() {
+        int indice = cmbEstudiante.getSelectedIndex();
+        if (estudiantesCargados.isEmpty() || indice < 0 || indice >= estudiantesCargados.size()) {
+            mostrarError("Seleccione un estudiante válido antes de consultar.");
+            return;
+        }
+
+        Estudiante seleccionado = estudiantesCargados.get(indice);
+        String cedula = seleccionado.cedula();
+        if (!controladorEstudiante.esCedulaValida(cedula) || !controladorEstudiante.existeCedula(cedula)) {
+            mostrarError("El estudiante seleccionado no tiene una cédula válida registrada.");
+            return;
+        }
+
+        try {
+            // 1. Asistencias e inasistencias desde archivos asistencia_AAAA-MM-DD.csv
+            int sesionesPresentes = 0;
+            int sesionesRegistradas = 0;
+            List<LocalDate> fechasFaltas = new ArrayList<>();
+
+            Path carpetaAsistencias = RutasDatos.obtenerCarpetaAsistencias();
+            if (Files.isDirectory(carpetaAsistencias)) {
+                List<Path> archivosAsistencia;
+                try (Stream<Path> stream = Files.list(carpetaAsistencias)) {
+                    archivosAsistencia = stream
+                            .filter(Files::isRegularFile)
+                            .filter(p -> {
+                                String nombre = p.getFileName().toString();
+                                return nombre.startsWith("asistencia_") && nombre.endsWith(".csv");
+                            })
+                            .toList();
+                }
+
+                for (Path archivo : archivosAsistencia) {
+                    String nombreArchivo = archivo.getFileName().toString();
+                    String textoFecha = nombreArchivo.substring(
+                            "asistencia_".length(),
+                            nombreArchivo.length() - ".csv".length()
+                    );
+                    LocalDate fecha = controladorSesion.validarFecha(textoFecha);
+                    for (Asistencia asistencia : controladorSesion.obtenerAsistenciasFecha(fecha)) {
+                        if (asistencia.cedulaEstudiante().equals(cedula)) {
+                            sesionesRegistradas++;
+                            if (asistencia.presente()) {
+                                sesionesPresentes++;
+                            } else {
+                                fechasFaltas.add(fecha);
+                            }
+                        }
+                    }
+                }
+            }
+
+            String textoAsistencia = controladorSesion.formatearPorcentajeAsistencia(
+                    sesionesPresentes, sesionesRegistradas);
+            lblValorAsistencia.setText(textoAsistencia);
+            if (sesionesRegistradas == 0) {
+                lblDetalleAsistencia.setText("Sin sesiones registradas");
+            } else {
+                lblDetalleAsistencia.setText(
+                        sesionesPresentes + " presentes de " + sesionesRegistradas + " sesiones");
+            }
+
+            modeloInasistencias.clear();
+            List<LocalDate> faltasOrdenadas = controladorSesion.ordenarFechasInasistenciaDesc(fechasFaltas);
+            if (faltasOrdenadas.isEmpty()) {
+                modeloInasistencias.addElement("Sin inasistencias registradas");
+            } else {
+                for (LocalDate fechaFalta : faltasOrdenadas) {
+                    modeloInasistencias.addElement(fechaFalta.toString());
+                }
+            }
+
+            // 2. Calificaciones y promedio desde evaluaciones y notas
+            ControladorEvaluacion ctrlEvaluacion = new ControladorEvaluacion();
+            List<Evaluacion> evaluaciones = ctrlEvaluacion.obtenerEvaluaciones();
+            List<String[]> filasNotas = new ArrayList<>();
+            List<Double> valoresNotas = new ArrayList<>();
+
+            for (Evaluacion evaluacion : evaluaciones) {
+                for (Nota nota : controladorNota.obtenerNotasEvaluacion(evaluacion.id_Evaluacion())) {
+                    if (nota.cedulaEstudiante().equals(cedula)) {
+                        filasNotas.add(new String[]{
+                            evaluacion.nombre() + " (ID " + evaluacion.id_Evaluacion() + ")",
+                            String.format(java.util.Locale.US, "%.2f", nota.calificacion()).replace('.', ',')
+                        });
+                        valoresNotas.add(nota.calificacion());
+                    }
+                }
+            }
+
+            List<Double> detalleNotas = controladorNota.obtenerDetalleNotas(valoresNotas);
+            String textoPromedio = controladorNota.formatearPromedio(detalleNotas);
+            lblValorPromedio.setText(textoPromedio);
+            lblDetallePromedio.setText(detalleNotas.isEmpty()
+                    ? "Sin calificaciones registradas"
+                    : "Escala sobre 20 (" + detalleNotas.size() + " calificación(es))");
+
+            modeloNotas.setRowCount(0);
+            for (String[] fila : filasNotas) {
+                modeloNotas.addRow(fila);
+            }
+            if (modeloNotas.getRowCount() == 0) {
+                modeloNotas.addRow(new Object[]{"Sin calificaciones", "Sin notas"});
+            }
+
+            lblEstadoAyuda.setText("Ficha consultada: " + seleccionado.apellidos() + " "
+                    + seleccionado.nombres() + " (" + cedula + ").");
+        } catch (IOException | IllegalArgumentException | IllegalStateException ex) {
+            mostrarError("No se pudo consultar la ficha del estudiante: " + ex.getMessage());
+        }
+    }
+    private void limpiarFicha() {
+        lblValorAsistencia.setText("Sin datos");
+        lblDetalleAsistencia.setText("Sin sesiones registradas");
+        lblValorPromedio.setText("Sin notas");
+        lblDetallePromedio.setText("Escala sobre 20");
+        modeloNotas.setRowCount(0);
+        modeloInasistencias.clear();
+        lblEstadoAyuda.setText(
+                "Ficha restablecida. Seleccione un estudiante y presione Consultar.");
+    }
+
+    private void mostrarError(String mensaje) {
+        lblEstadoAyuda.setText(mensaje);
+        JOptionPane.showMessageDialog(this, mensaje, "Aviso - Ficha del Estudiante", JOptionPane.WARNING_MESSAGE);
+    }
     private JPanel crearTarjetaIndicador(String titulo, JLabel lblPrincipal, JLabel lblSecundario) {
         JPanel tarjeta = new JPanel(new BorderLayout(0, 4));
         tarjeta.setBackground(Color.WHITE);
