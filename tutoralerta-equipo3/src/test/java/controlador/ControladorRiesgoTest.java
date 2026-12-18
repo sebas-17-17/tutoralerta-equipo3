@@ -69,7 +69,6 @@ public class ControladorRiesgoTest {
         double promedio = 14.0;
 
         String resultado = controlador.clasificarRiesgo(porcentajeAsistencia, promedio);
-
         assertEquals("Medio", resultado);
     }
     
