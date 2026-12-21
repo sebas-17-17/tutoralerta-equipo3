@@ -11,11 +11,13 @@ public class ControladorRiesgo {
     private static final String RIESGO_MEDIO = "Medio";
     private static final String RIESGO_BAJO = "Bajo";
 
-    public String clasificarRiesgo(double porcentajeAsistencia, Double promedio) {
-        if (porcentajeAsistencia < Asistencia_Minima || (promedio != null && promedio < Promedio_Minimo)) {
+    public String clasificarRiesgo(Double porcentajeAsistencia, Double promedio) {
+        if ((porcentajeAsistencia != null && porcentajeAsistencia < Asistencia_Minima)
+                || (promedio != null && promedio < Promedio_Minimo)) {
             return RIESGO_ALTO;
         }
-        if (porcentajeAsistencia < Asistencia_Media || (promedio != null && promedio < Promedio_Medio)) {
+        if ((porcentajeAsistencia != null && porcentajeAsistencia < Asistencia_Media)
+                || (promedio != null && promedio < Promedio_Medio)) {
             return RIESGO_MEDIO;
         }
         return RIESGO_BAJO;
