@@ -1,5 +1,10 @@
 package controlador;
 
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Comparator;
+import modelo.RegistroRiesgo;
+
 public class ControladorRiesgo {
 
     private static final double Asistencia_Minima = 70.0;
@@ -22,4 +27,26 @@ public class ControladorRiesgo {
         }
         return RIESGO_BAJO;
     }
+
+    public List<RegistroRiesgo> filtrarYOrdenarRiesgo(List<RegistroRiesgo> entradas) {
+        List<RegistroRiesgo> resultado = new ArrayList<>();
+        for (RegistroRiesgo registro : entradas) {
+            String riesgo = clasificarRiesgo(
+                    registro.porcentajeAsistencia(),
+                    registro.promedio());
+            if (!riesgo.equals(RIESGO_BAJO)) {
+                resultado.add(registro);
+            }
+        }
+        resultado.sort(
+                Comparator.comparingInt((RegistroRiesgo registro) ->
+                        clasificarRiesgo(
+                                registro.porcentajeAsistencia(),
+                                registro.promedio()
+                        ).equals(RIESGO_ALTO) ? 0 : 1
+                ).thenComparing(RegistroRiesgo::apellido)
+        );
+        return resultado;
+    }
+    
 }
