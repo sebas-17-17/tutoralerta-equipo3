@@ -1,7 +1,7 @@
-id_asistencia;cedula;presente
+﻿id_asistencia;cedula;presente
 1;1723456789;true
 2;0912345678;true
-3;1754321098;true
+3;1754321098;false
 4;1803456712;true
 5;0104567890;true
 6;1102345671;true
@@ -12,3 +12,5 @@ id_asistencia;cedula;presente
 11;0923456781;true
 12;1708765432;true
 13;1752637628;true
+54;1708888969;false
+55;1708888968;false
