@@ -48,6 +48,7 @@ public class vistaFichaEstudiante extends javax.swing.JFrame {
     private JButton btnConsultar;
     private JButton btnLimpiar;
     private JButton btnVolver;
+    private JButton btnVerRiesgo;
 
     private JLabel lblValorAsistencia;
     private JLabel lblDetalleAsistencia;
@@ -130,6 +131,10 @@ public class vistaFichaEstudiante extends javax.swing.JFrame {
         filaSelector.add(cmbEstudiante);
         filaSelector.add(btnConsultar);
         filaSelector.add(btnLimpiar);
+        btnVerRiesgo = new JButton("Ver en riesgo");
+        PaletaColores.estilizarBotonPrimario(btnVerRiesgo);
+        btnVerRiesgo.setToolTipText("Abrir la lista general de estudiantes en riesgo académico");
+        filaSelector.add(btnVerRiesgo);
         cabecera.add(filaSelector, BorderLayout.CENTER);
 
         cuerpo.add(cabecera, BorderLayout.NORTH);
@@ -264,6 +269,11 @@ public class vistaFichaEstudiante extends javax.swing.JFrame {
         btnConsultar.addActionListener(e -> consultarFichaEstudiante());
         btnLimpiar.addActionListener(e -> limpiarFicha());
         btnVolver.addActionListener(e -> dispose());
+        btnVerRiesgo.addActionListener(e -> {
+            vistaEstudiantesRiesgo ventanaRiesgo = new vistaEstudiantesRiesgo(controladorEstudiante);
+            ventanaRiesgo.setLocationRelativeTo(this);
+            ventanaRiesgo.setVisible(true);
+        });
     }
     private void consultarFichaEstudiante() {
         int indice = cmbEstudiante.getSelectedIndex();
