@@ -21,6 +21,7 @@ public class vistaMenuPrincipal extends javax.swing.JFrame {
     public JButton btnEstudiantes;
     public JButton btnAsistencia;
     public JButton btnNotas;
+    public JButton btnFichaEstudiante;
     public JButton btnSalir;
     
     private final ControladorEstudiante controlador;
@@ -37,20 +38,21 @@ public class vistaMenuPrincipal extends javax.swing.JFrame {
     }
 
     private void configurarEventos() {
-        btnEstudiantes.addActionListener(e -> {
-            vistaRegistroEstudiantes ventanaEstudiantes = new vistaRegistroEstudiantes(this.controlador);
-            ventanaEstudiantes.setVisible(true);
-        });
+        btnEstudiantes.addActionListener(e -> 
+            abrirVentanaSecundaria(new vistaRegistroEstudiantes(this.controlador))
+        );
 
-        btnAsistencia.addActionListener(e -> {
-            vistaRegistroAsistencia ventanaAsistencia = new vistaRegistroAsistencia(this.controlador);
-            ventanaAsistencia.setVisible(true);
-        });
+        btnAsistencia.addActionListener(e -> 
+            abrirVentanaSecundaria(new vistaRegistroAsistencia(this.controlador))
+        );
         
-        btnNotas.addActionListener(e -> {
-            vistaRegistroNotas ventanaNotas = new vistaRegistroNotas(this.controlador);
-            ventanaNotas.setVisible(true);
-        });
+        btnNotas.addActionListener(e -> 
+            abrirVentanaSecundaria(new vistaRegistroNotas(this.controlador))
+        );
+
+        btnFichaEstudiante.addActionListener(e -> 
+            abrirVentanaSecundaria(new vistaFichaEstudiante(this.controlador))
+        );
         
         btnSalir.addActionListener(e -> {
             int opcion = javax.swing.JOptionPane.showConfirmDialog(
@@ -66,7 +68,7 @@ public class vistaMenuPrincipal extends javax.swing.JFrame {
         });
     }
  
-    private void construirInterfaz() {
+   private void construirInterfaz() {
         setTitle("TutorAlerta - Menú Principal");
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setResizable(false);
@@ -97,7 +99,7 @@ public class vistaMenuPrincipal extends javax.swing.JFrame {
         panelEncabezado.add(lblSubtitulo);
         panelEncabezado.add(lblInstruccion);
 
-        JPanel panelBotones = new JPanel(new GridLayout(4, 1, 0, 12));
+        JPanel panelBotones = new JPanel(new GridLayout(5, 1, 0, 12));
         panelBotones.setOpaque(false);
 
         btnEstudiantes = crearBoton("Registrar Estudiantes", PaletaColores.BALTIC_BLUE, PaletaColores.TEXTO_CLARO);
@@ -109,12 +111,16 @@ public class vistaMenuPrincipal extends javax.swing.JFrame {
         btnNotas = crearBoton("Registrar Notas", PaletaColores.PALE_OAK, PaletaColores.CHARCOAL_BROWN);
         btnNotas.setToolTipText("Crear evaluaciones e ingresar o actualizar calificaciones");
 
+        btnFichaEstudiante = crearBoton("Ficha del Estudiante", PaletaColores.ALMOND_SILK, PaletaColores.CHARCOAL_BROWN);
+        btnFichaEstudiante.setToolTipText("Consultar asistencia, promedio, notas y fechas de falta por estudiante");
+
         btnSalir = crearBoton("Salir", PaletaColores.CHARCOAL_BROWN, PaletaColores.ALMOND_SILK);
         btnSalir.setToolTipText("Cerrar la aplicación TutorAlerta");
 
         panelBotones.add(btnEstudiantes);
         panelBotones.add(btnAsistencia);
         panelBotones.add(btnNotas);
+        panelBotones.add(btnFichaEstudiante);
         panelBotones.add(btnSalir);
 
         JLabel lblPie = new JLabel("Pase el cursor sobre cada botón para ver detalles", SwingConstants.CENTER);
@@ -127,7 +133,7 @@ public class vistaMenuPrincipal extends javax.swing.JFrame {
 
         getContentPane().add(panelFondo, BorderLayout.CENTER);
 
-        setSize(450, 475);
+        setSize(450, 535);
         setLocationRelativeTo(null);
     }
 
@@ -142,6 +148,20 @@ public class vistaMenuPrincipal extends javax.swing.JFrame {
         boton.setCursor(new Cursor(Cursor.HAND_CURSOR));
         return boton;
     }
+    
+    private void abrirVentanaSecundaria(javax.swing.JFrame ventana) {
+        ventana.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        ventana.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                vistaMenuPrincipal.this.setVisible(true);
+                vistaMenuPrincipal.this.toFront();
+            }
+        });
+        this.setVisible(false);
+        ventana.setVisible(true);
+    }
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always

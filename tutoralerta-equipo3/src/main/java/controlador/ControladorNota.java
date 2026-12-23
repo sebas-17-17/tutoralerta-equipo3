@@ -384,4 +384,34 @@ public class ControladorNota {
             Files.deleteIfExists(temporal);
         }
     }
+    public double calcularPromedio(List<Double> calificaciones) {
+        if (calificaciones == null || calificaciones.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "La lista de calificaciones no puede estar vacía.");
+        }
+        double suma = 0.0;
+        for (Double cal : calificaciones) {
+            if (cal == null || !Double.isFinite(cal) || cal < NOTA_MIN || cal > NOTA_MAX) {
+                throw new IllegalArgumentException(
+                        "Calificación inválida para calcular promedio: " + cal);
+            }
+            suma += cal;
+        }
+        return Math.round((suma / calificaciones.size()) * 100.0) / 100.0;
+    }
+    
+    public String formatearPromedio(List<Double> calificaciones) {
+        if (calificaciones == null || calificaciones.isEmpty()) {
+            return "Sin notas";
+        }
+        double promedio = calcularPromedio(calificaciones);
+        return String.format(java.util.Locale.US, "%.2f", promedio).replace('.', ',');
+    }
+    
+    public List<Double> obtenerDetalleNotas(List<Double> calificaciones) {
+    if (calificaciones == null) {
+        return List.of();
+    }
+    return List.copyOf(calificaciones);
+    }
 }

@@ -19,6 +19,7 @@ import java.util.stream.Stream;
 import lectura.LectoresCsv.LectorAsistenciasCsv;
 import modelo.Asistencia;
 import modelo.Estudiante;
+import java.util.Comparator;
 
 public class ControladorSesion {
     private final ControladorEstudiante controladorEstudiante;
@@ -155,6 +156,20 @@ public class ControladorSesion {
         }
     }
     
+    public String formatearPorcentajeAsistencia(int sesionesPresentes, int sesionesRegistradas) {
+        if (sesionesRegistradas < 0 || sesionesPresentes < 0 || sesionesPresentes > sesionesRegistradas) {
+            throw new IllegalArgumentException(
+                    "Valores de sesiones inválidos: presentes=" + sesionesPresentes
+                    + ", registradas=" + sesionesRegistradas);
+        }
+        if (sesionesRegistradas == 0) {
+            return "Sin datos";
+        }
+        double porcentaje = calcularPorcentajeAsistencia(sesionesPresentes, sesionesRegistradas);
+        String formateado = String.format(java.util.Locale.US, "%.1f", porcentaje).replace('.', ',');
+        return formateado + " %";
+    }
+    
     private int generarIdAsistencia() throws IOException {
         int id_Mayor = 0;
         Set<Integer> identificadores = new HashSet<>();
@@ -250,5 +265,24 @@ public class ControladorSesion {
             throw new RuntimeException("Error al guardar el archivo CSV de asistencia: "
                     + e.getMessage(), e);
         }
+    }
+    public double calcularPorcentajeAsistencia(int sesionesPresentes, int sesionesRegistradas){
+        if (sesionesRegistradas <= 0) {
+            throw new IllegalArgumentException(
+                    "El total de sesiones registradas debe ser mayor que cero.");
+        }
+        if (sesionesPresentes < 0 || sesionesPresentes > sesionesRegistradas) {
+            throw new IllegalArgumentException(
+                    "Las sesiones presentes deben estar entre 0 y " + sesionesRegistradas + ".");
+        }
+        return (sesionesPresentes * 100.0) / sesionesRegistradas;
+    }
+    public List<LocalDate> ordenarFechasInasistenciaDesc(List<LocalDate> fechasInasistencia) {
+    if (fechasInasistencia == null || fechasInasistencia.isEmpty()) {
+        return List.of();
+    }
+    List<LocalDate> ordenadas = new ArrayList<>(fechasInasistencia);
+    ordenadas.sort(Comparator.reverseOrder());
+    return List.copyOf(ordenadas);
     }
 }
