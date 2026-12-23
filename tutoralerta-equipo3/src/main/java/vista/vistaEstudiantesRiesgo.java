@@ -1,12 +1,30 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
+
 package vista;
 
+import controlador.ControladorEstudiante;
+import controlador.ControladorEvaluacion;
+import controlador.ControladorNota;
+import controlador.ControladorRiesgo;
+import controlador.ControladorSesion;
 import java.awt.*;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
 import javax.swing.*;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import lectura.RutasDatos;
+import modelo.Asistencia;
+import modelo.Estudiante;
+import modelo.Evaluacion;
+import modelo.Nota;
+import modelo.RegistroRiesgo;
 
 public class vistaEstudiantesRiesgo extends javax.swing.JFrame {
     
@@ -26,14 +44,192 @@ public class vistaEstudiantesRiesgo extends javax.swing.JFrame {
     private JLabel lblRiesgoMedio;
     private JLabel lblMensaje;
     
+    private ControladorRiesgo controladorRiesgo;
+    private List<RegistroRiesgo> registrosEstudiantes;
     
-    /**
-     * Creates new form vistaEstudiantesRiesgo
-     */
+    private final ControladorEstudiante controladorEstudiante;
+    private final ControladorEvaluacion controladorEvaluacion;
+    private final ControladorNota controladorNota;
+    private final ControladorSesion controladorSesion;
+
+    
     public vistaEstudiantesRiesgo() {
+        this(new ControladorEstudiante());
+    }
+
+    public vistaEstudiantesRiesgo(ControladorEstudiante controladorEstudiante) {
+        this.controladorEstudiante = (controladorEstudiante != null)
+                ? controladorEstudiante
+                : new ControladorEstudiante();
+        this.controladorEvaluacion = new ControladorEvaluacion();
+        this.controladorNota = new ControladorNota(this.controladorEstudiante);
+        this.controladorSesion = new ControladorSesion(this.controladorEstudiante);
+        this.controladorRiesgo = new ControladorRiesgo();
+
         initComponents();
         configurarVista();
+        configurarEventos();
     }
+    
+    private void configurarEventos() {
+        btnCargarLista.addActionListener(e -> cargarEstudiantesEnRiesgo());
+        btnVolver.addActionListener(e -> dispose());
+
+        tblEstudiantesRiesgo.getColumnModel().getColumn(5).setCellRenderer(new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+                Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+                setHorizontalAlignment(SwingConstants.CENTER);
+                if (!isSelected && value != null) {
+                    String nivel = value.toString();
+                    if ("Alto".equals(nivel)) {
+                        c.setBackground(FONDO_RIESGO_ALTO);
+                        c.setForeground(RIESGO_ALTO);
+                    } else if ("Medio".equals(nivel)) {
+                        c.setBackground(FONDO_RIESGO_MEDIO);
+                        c.setForeground(RIESGO_MEDIO);
+                    } else {
+                        c.setBackground(Color.WHITE);
+                        c.setForeground(Color.BLACK);
+                    }
+                }
+                return c;
+            }
+        });
+    }
+
+    private void cargarEstudiantesEnRiesgo() {
+        modeloTabla.setRowCount(0);
+
+        List<Estudiante> estudiantes = controladorEstudiante.getListaEstudiantes();
+        if (estudiantes.isEmpty()) {
+            lblTotalRiesgo.setText("0");
+            lblRiesgoAlto.setText("0");
+            lblRiesgoMedio.setText("0");
+            lblMensaje.setText("No hay estudiantes registrados en el sistema.");
+            return;
+        }
+
+        try {
+            // 1. Agrupar todas las notas por cédula
+            Map<String, List<Double>> notasPorCedula = new HashMap<>();
+            List<Evaluacion> evaluaciones = controladorEvaluacion.obtenerEvaluaciones();
+            for (Evaluacion ev : evaluaciones) {
+                List<Nota> notas = controladorNota.obtenerNotasEvaluacion(ev.id_Evaluacion());
+                for (Nota nota : notas) {
+                    notasPorCedula
+                            .computeIfAbsent(nota.cedulaEstudiante(), k -> new ArrayList<>())
+                            .add(nota.calificacion());
+                }
+            }
+
+            // 2. Agrupar todas las asistencias por cédula
+            Map<String, int[]> asistenciaPorCedula = new HashMap<>();
+            Path carpetaAsistencias = RutasDatos.obtenerCarpetaAsistencias();
+            if (Files.isDirectory(carpetaAsistencias)) {
+                try (Stream<Path> archivos = Files.list(carpetaAsistencias)) {
+                    List<Path> csvs = archivos
+                            .filter(a -> a.getFileName().toString().startsWith("asistencia_"))
+                            .filter(a -> a.getFileName().toString().endsWith(".csv"))
+                            .toList();
+
+                    for (Path archivo : csvs) {
+                        String nombre = archivo.getFileName().toString();
+                        String textoFecha = nombre.substring(
+                                "asistencia_".length(),
+                                nombre.length() - ".csv".length());
+                        LocalDate fecha = controladorSesion.validarFecha(textoFecha);
+
+                        for (Asistencia a : controladorSesion.obtenerAsistenciasFecha(fecha)) {
+                            int[] conteo = asistenciaPorCedula.computeIfAbsent(
+                                    a.cedulaEstudiante(), k -> new int[2]);
+                            conteo[1]++; // total registradas
+                            if (a.presente()) {
+                                conteo[0]++; // presentes
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 3. Construir la lista de RegistroRiesgo para cada estudiante
+            List<RegistroRiesgo> todosLosRegistros = new ArrayList<>();
+            for (Estudiante est : estudiantes) {
+                List<Double> calificaciones = notasPorCedula.get(est.cedula());
+                Double promedio = (calificaciones != null && !calificaciones.isEmpty())
+                        ? controladorNota.calcularPromedio(calificaciones)
+                        : null;
+
+                int[] conteo = asistenciaPorCedula.get(est.cedula());
+                Double porcentajeAsistencia = (conteo != null && conteo[1] > 0)
+                        ? controladorSesion.calcularPorcentajeAsistencia(conteo[0], conteo[1])
+                        : null;
+
+                todosLosRegistros.add(new RegistroRiesgo(
+                        est.cedula(),
+                        est.apellidos(),
+                        est.nombres(),
+                        porcentajeAsistencia,
+                        promedio
+                ));
+            }
+
+            // 4. Filtrar y ordenar 
+            List<RegistroRiesgo> enRiesgo = controladorRiesgo.filtrarYOrdenarRiesgo(todosLosRegistros);
+
+            int totalAlto = 0;
+            int totalMedio = 0;
+            for (RegistroRiesgo reg : enRiesgo) {
+                String nivel = controladorRiesgo.clasificarRiesgo(
+                        reg.porcentajeAsistencia(),
+                        reg.promedio()
+                );
+
+                if ("Alto".equals(nivel)) {
+                    totalAlto++;
+                } else if ("Medio".equals(nivel)) {
+                    totalMedio++;
+                }
+
+                String asistenciaTexto = (reg.porcentajeAsistencia() != null)
+                        ? String.format("%.1f%%", reg.porcentajeAsistencia()).replace('.', ',')
+                        : "Sin datos";
+                String promedioTexto = (reg.promedio() != null)
+                        ? String.format("%.2f", reg.promedio()).replace('.', ',')
+                        : "Sin notas";
+
+                modeloTabla.addRow(new Object[]{
+                    reg.cedula(),
+                    reg.apellido(),
+                    reg.nombre(),
+                    asistenciaTexto,
+                    promedioTexto,
+                    nivel
+                });
+            }
+
+            lblTotalRiesgo.setText(String.valueOf(enRiesgo.size()));
+            lblRiesgoAlto.setText(String.valueOf(totalAlto));
+            lblRiesgoMedio.setText(String.valueOf(totalMedio));
+
+            if (enRiesgo.isEmpty()) {
+                lblMensaje.setText("No hay estudiantes en situación de riesgo académico.");
+            } else {
+                lblMensaje.setText("Se encontraron " + enRiesgo.size() + " estudiante(s) en riesgo académico.");
+            }
+
+        } catch (IOException ex) {
+            lblMensaje.setText("Error al leer los archivos de datos: " + ex.getMessage());
+            JOptionPane.showMessageDialog(
+                    this,
+                    "No se pudieron cargar los datos de riesgo:\n" + ex.getMessage(),
+                    "Error de lectura",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+    
 
     private void configurarVista() {
         setTitle("TutorAlerta - Estudiantes en riesgo");
