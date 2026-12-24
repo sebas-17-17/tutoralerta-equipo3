@@ -334,7 +334,7 @@ public class vistaEstudiantesRiesgo extends javax.swing.JFrame {
         PaletaColores.estilizarBotonSalir(btnVolver);
         btnVolver.setPreferredSize(new Dimension(150, 38));
         btnVolver.setBorderPainted(false);
-        btnVolver.setToolTipText("Regresa al menú principal de TutorAlerta.");
+        btnVolver.setToolTipText("Regresar a la ficha del estudiante.");
         panelInferior.add(btnVolver, BorderLayout.EAST);
         panelPrincipal.add(panelInferior, BorderLayout.SOUTH);
 
